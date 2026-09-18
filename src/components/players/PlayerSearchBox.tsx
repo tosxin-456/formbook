@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 interface PlayerResult {
@@ -16,31 +16,32 @@ interface PlayerResult {
 
 export function PlayerSearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<PlayerResult[]>([]);
-  const [loading, setLoading] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The last search that finished. Results stay visible while the next one is in flight.
+  const [settled, setSettled] = useState<{ query: string; results: PlayerResult[] }>({ query: "", results: [] });
+
+  const searching = query.trim().length >= 2;
+  const loading = searching && settled.query !== query;
+  const results = searching ? settled.results : [];
 
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (query.trim().length < 2) return;
 
-    if (query.trim().length < 2) {
-      setResults([]);
-      return;
-    }
-
-    setLoading(true);
-    debounceRef.current = setTimeout(async () => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      let players: PlayerResult[] = [];
       try {
         const res = await fetch(`/api/players/search?q=${encodeURIComponent(query)}`);
         const data = await res.json();
-        setResults(data.players ?? []);
-      } finally {
-        setLoading(false);
+        players = data.players ?? [];
+      } catch {
+        // A failed search just shows "no players match".
       }
+      if (!cancelled) setSettled({ query, results: players });
     }, 250);
 
     return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      cancelled = true;
+      clearTimeout(timer);
     };
   }, [query]);
 
@@ -85,7 +86,7 @@ export function PlayerSearchBox({ autoFocus = false }: { autoFocus?: boolean }) 
         </ul>
       )}
 
-      {query.trim().length >= 2 && !loading && results.length === 0 && (
+      {searching && !loading && results.length === 0 && (
         <p className="mt-3 text-sm text-foreground-muted">No players match &quot;{query}&quot;.</p>
       )}
     </div>

@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-// Update this once the repo exists — the pill degrades gracefully (no count)
-// until then, and picks the count up automatically the first time it 404s no more.
+// The star count is fetched live; if GitHub can't be reached the pill just shows no count.
 const REPO = "tosxin-456/formbook";
 const REPO_URL = `https://github.com/${REPO}`;
 

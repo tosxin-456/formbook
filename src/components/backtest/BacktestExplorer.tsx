@@ -26,21 +26,33 @@ export function BacktestExplorer({ initialSeasons }: { initialSeasons: string[] 
   const [season, setSeason] = useState(initialSeasons[0] ?? "");
   const [gw, setGw] = useState(1);
   const [data, setData] = useState<SeasonBacktest | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [failedSeason, setFailedSeason] = useState<string | null>(null);
+
+  // Old results stay on screen while the next season loads; "loading" is simply "what's shown isn't the season asked for".
+  const loading = data?.season !== season && failedSeason !== season;
 
   useEffect(() => {
     if (!season) return;
-    setLoading(true);
+    let cancelled = false;
     fetch(`/api/backtest/${encodeURIComponent(season)}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`Backtest request failed (${r.status})`);
+        return r.json();
+      })
       .then((d: SeasonBacktest) => {
+        if (cancelled) return;
         setData(d);
         const gws = Object.keys(d.gameweeks)
           .map(Number)
           .sort((a, b) => a - b);
         setGw(gws[0] ?? 1);
       })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!cancelled) setFailedSeason(season);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [season]);
 
   const gameweeks = useMemo(() => {
@@ -137,6 +149,9 @@ export function BacktestExplorer({ initialSeasons }: { initialSeasons: string[] 
         )}
 
         {loading && <span className="font-mono text-xs text-foreground-muted">loading…</span>}
+        {failedSeason === season && !data?.gameweeks && (
+          <span className="font-mono text-xs text-danger">couldn&apos;t load {season}</span>
+        )}
       </div>
 
       {data && (
