@@ -23,12 +23,12 @@ export function GameweekOutlook({ fixtures }: { fixtures: FixturePrediction[] })
         <div>
           <h2 className="font-display text-base font-semibold sm:text-lg">Expected results across {fixtures.length} fixtures</h2>
           <p className="mt-1 text-xs text-foreground-muted">
-            Every fixture&apos;s win/draw/win probabilities, added up — the model&apos;s picture of the whole round.
+            Every fixture&apos;s win/draw/win probabilities, added up: the model&apos;s picture of the whole round.
           </p>
         </div>
         <div className="text-right">
           <p className="font-mono text-2xl font-bold text-foreground">{goals.toFixed(1)}</p>
-          <p className="text-[0.65rem] uppercase tracking-wide text-foreground-muted">Expected total goals</p>
+          <p className="text-[0.65rem] text-foreground-muted">Expected total goals</p>
         </div>
       </div>
 
@@ -36,7 +36,7 @@ export function GameweekOutlook({ fixtures }: { fixtures: FixturePrediction[] })
         {parts.map((p, i) => (
           <div
             key={p.label}
-            className={`flex items-center justify-center text-xs font-semibold text-background ${i === 0 ? "rounded-l-[4px]" : ""} ${
+            className={`flex items-center justify-center text-xs font-semibold text-ink ${i === 0 ? "rounded-l-[4px]" : ""} ${
               i === parts.length - 1 ? "rounded-r-[4px]" : ""
             }`}
             style={{ width: `${(p.value / total) * 100}%`, background: p.color }}

@@ -1,20 +1,20 @@
 import type { PositionShort } from "@/lib/prediction/points";
 
 // Home/away reuse the app's existing outcome colours. Position colours are
-// ordered sky -> pink -> amber -> green: that order keeps every adjacent pair
+// ordered blue -> pink -> amber -> green: that order keeps every adjacent pair
 // separable under colour-blind simulation (checked with the dataviz palette
 // validator against the panel surface).
-export const HOME_COLOR = "#34d399";
-export const AWAY_COLOR = "#38bdf8";
-export const DRAW_COLOR = "#94a3b8";
-export const MUTED_COLOR = "#64748b";
-export const NEGATIVE_COLOR = "#f87171";
+export const HOME_COLOR = "#3d9bf0";
+export const AWAY_COLOR = "#d98a1f";
+export const DRAW_COLOR = "#8f95c9";
+export const MUTED_COLOR = "#aeb3e2";
+export const NEGATIVE_COLOR = "#ff8f86";
 
 export const POSITION_COLORS: Record<PositionShort, string> = {
-  GKP: "#38bdf8",
-  DEF: "#f472b6",
-  MID: "#fbbf24",
-  FWD: "#34d399",
+  GKP: "#3d9bf0",
+  DEF: "#d13f8f",
+  MID: "#d98a1f",
+  FWD: "#3fae6a",
 };
 
 export const POSITION_ORDER: PositionShort[] = ["GKP", "DEF", "MID", "FWD"];

@@ -1,6 +1,8 @@
+import { ChartLine, Percent, Star, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { predictPlayerNextFixture, getEngineData, getRecentForm, getPlayerGameweekHistory } from "@/lib/prediction/engine";
+import { PlayerPhoto } from "@/components/layout/Crest";
 import { FormStrip } from "@/components/predictions/FormStrip";
 import { OutcomeMarket, matchOutcomeRows } from "@/components/predictions/OutcomeMarket";
 import { TrendChart } from "@/components/charts/TrendChart";
@@ -58,17 +60,21 @@ export default async function PlayerDetailPage({
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="panel flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-foreground-muted">{position}</p>
+        <div className="flex items-center gap-4">
+          <PlayerPhoto code={element.code} name={element.web_name} size={88} />
+          <div>
+          <p className="font-mono text-xs text-foreground-muted">{position}</p>
           <h1 className="font-display text-3xl font-bold">{element.web_name}</h1>
           <p className="text-sm text-foreground-muted">
-            {element.first_name} {element.second_name} · {team.name} · £{(element.now_cost / 10).toFixed(1)}m
+            {element.first_name} {element.second_name}, {team.name}, £{(element.now_cost / 10).toFixed(1)}m
           </p>
           <div className="mt-3">
             <FormStrip form={form} />
           </div>
+          <Link href={`/players/compare?league=ENG1&q=${encodeURIComponent(element.web_name)}`} className="link mt-3 inline-block text-sm">Compare with other players</Link>
+          </div>
         </div>
-        <div className="flex gap-6 font-mono">
+        <div className="flex flex-wrap gap-6 font-mono">
           <Metric label="Total pts" value={element.total_points} />
           <Metric label="Form" value={element.form} />
           <Metric label="xG90" value={element.expected_goals_per_90.toFixed(2)} />
@@ -79,7 +85,7 @@ export default async function PlayerDetailPage({
       {chartLabels.length > 0 && (
         <section className="mt-6 grid gap-6 sm:grid-cols-2">
           <ChartPanel
-            title="Points by gameweek"
+            icon={Star} title="Points by gameweek"
             subtitle={points ? "Actual FPL points this season, and the model's prediction for the next fixture." : "Actual FPL points scored this season."}
           >
             <TrendChart
@@ -91,7 +97,7 @@ export default async function PlayerDetailPage({
             />
           </ChartPanel>
           <ChartPanel
-            title="xG + xA by gameweek"
+            icon={ChartLine} title="xG + xA by gameweek"
             subtitle={points ? "Underlying goal involvement per match, and what the model expects next." : "Underlying goal involvement, per match."}
           >
             <TrendChart
@@ -115,7 +121,7 @@ export default async function PlayerDetailPage({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-foreground-muted">
-                  Next up {opponent.venue === "H" ? "vs" : "@"}
+                  Next match, {opponent.venue === "H" ? "at home to" : "away at"}
                 </p>
                 <h2 className="font-display text-xl font-semibold">{opponent.name}</h2>
               </div>
@@ -123,7 +129,7 @@ export default async function PlayerDetailPage({
                 href={`/fixtures/${fixturePrediction.fixtureId}`}
                 className="text-sm font-medium text-secondary hover:underline"
               >
-                Full fixture breakdown →
+                Full fixture breakdown
               </Link>
             </div>
             <div className="mt-4 flex items-center gap-6">
@@ -150,8 +156,8 @@ export default async function PlayerDetailPage({
               <p className="font-mono text-3xl font-bold text-accent">{points.totalPoints}</p>
             </div>
             <p className="mt-1 text-xs text-foreground-muted">
-              Expected minutes: {Math.round(points.expectedMinutes)}′ · Expected goals:{" "}
-              {points.expectedGoals.toFixed(2)} · Expected assists: {points.expectedAssists.toFixed(2)} · Clean
+              Expected minutes: {Math.round(points.expectedMinutes)}′. Expected goals:{" "}
+              {points.expectedGoals.toFixed(2)}. Expected assists: {points.expectedAssists.toFixed(2)}. Clean
               sheet chance: {Math.round(points.cleanSheetProbability * 100)}%
             </p>
 
@@ -163,7 +169,7 @@ export default async function PlayerDetailPage({
           </section>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <ChartPanel title="Chance of returning" subtitle="Probability of each event in the next fixture, from the expected counts above.">
+            <ChartPanel icon={Percent} title="Chance of returning" subtitle="Probability of each event in the next fixture, from the expected counts above.">
               <BarList
                 max={1}
                 labelWidth="w-36"
@@ -185,7 +191,7 @@ export default async function PlayerDetailPage({
 
             {ranking && (
               <ChartPanel
-                title={`Best ${position}s this gameweek`}
+                icon={Trophy} title={`Best ${position}s this gameweek`}
                 subtitle={`Predicted points, top of the position. ${element.web_name} ranks #${ranking.rank} of ${ranking.outOf}.`}
               >
                 <BarList
@@ -213,7 +219,7 @@ function Metric({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="text-center">
       <p className="text-lg font-bold">{value}</p>
-      <p className="text-[0.65rem] uppercase tracking-wide text-foreground-muted">{label}</p>
+      <p className="text-[0.65rem] text-foreground-muted">{label}</p>
     </div>
   );
 }
@@ -224,7 +230,7 @@ function BreakdownRow({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex items-center gap-3">
       <span className="w-40 shrink-0 text-xs text-foreground-muted">{label}</span>
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/5">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-foreground/5">
         <div
           className={`h-full ${positive ? "bg-accent" : "bg-danger"}`}
           style={{ width: `${width}%` }}

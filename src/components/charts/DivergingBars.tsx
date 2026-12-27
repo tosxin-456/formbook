@@ -53,7 +53,7 @@ export function DivergingBars({ rows, unit = "xG" }: { rows: DivergingRow[]; uni
               <span className="w-10 shrink-0 font-mono text-xs text-foreground-muted">{r.away}</span>
             </>
           );
-          const cls = `flex items-center gap-1.5 rounded-md px-1 py-0.5 ${r.href ? "transition-colors hover:bg-white/5" : ""}`;
+          const cls = `flex items-center gap-1.5 rounded-md px-1 py-0.5 ${r.href ? "transition-colors hover:bg-foreground/5" : ""}`;
           return (
             <li key={`${r.home}-${r.away}`} title={`${r.home} ${r.homeValue.toFixed(2)} – ${r.awayValue.toFixed(2)} ${r.away}`}>
               {r.href ? (

@@ -84,7 +84,7 @@ export function FixtureCard({ prediction, compact = false }: { prediction: Fixtu
         href={`/fixtures/${prediction.fixtureId}`}
         className="text-center text-xs font-medium text-secondary hover:underline"
       >
-        Full breakdown →
+        Full breakdown
       </Link>
     </div>
   );

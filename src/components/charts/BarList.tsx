@@ -56,7 +56,7 @@ export function BarList({
             </span>
           </>
         );
-        const cls = `flex items-center gap-2 rounded-md px-1 py-0.5 ${r.href ? "transition-colors hover:bg-white/5" : ""}`;
+        const cls = `flex items-center gap-2 rounded-md px-1 py-0.5 ${r.href ? "transition-colors hover:bg-foreground/5" : ""}`;
         return (
           <li key={`${r.label}-${i}`} title={r.title}>
             {r.href ? (

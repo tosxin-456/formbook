@@ -43,8 +43,8 @@ export function ScoreMatrix({
                     key={a}
                     className="p-1 text-center"
                     style={{
-                      background: `rgba(52, 211, 153, ${intensity * 0.55})`,
-                      color: intensity > 0.55 ? "#05070a" : "var(--foreground)",
+                      background: `rgba(95, 177, 255, ${intensity * 0.92})`,
+                      color: intensity > 0.7 ? "var(--ink)" : "var(--foreground)",
                     }}
                     title={`${h}-${a}: ${(p * 100).toFixed(1)}%`}
                   >

@@ -2,17 +2,26 @@
   "name": "formbook",
   "version": "0.1.0",
   "private": true,
-  "description": "A real prediction engine for the Premier League — scorelines, player points, and a data-built Team of the Week.",
+  "description": "Football match predictions across 38 leagues, with the evidence and the track record shown.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "deploy": "node --disable-warning=ExperimentalWarning scripts/pack.mjs && npx vercel@latest deploy --prod",
     "lint": "eslint",
     "build:data": "node scripts/build-history.mjs",
-    "build:backtest-data": "node scripts/build-fixtures-history.mjs"
+    "build:backtest-data": "node scripts/build-fixtures-history.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.ts",
+    "data:sync": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/platform.ts sync",
+    "data:backfill": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/platform.ts backfill",
+    "data:setup": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/platform.ts setup",
+    "data:refresh": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/platform.ts refresh",
+    "data:train": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/platform.ts train",
+    "data:predict": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/platform.ts predict"
   },
   "dependencies": {
     "clsx": "^2.1.1",
+    "lucide-react": "^1.96.0",
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -20,12 +29,15 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

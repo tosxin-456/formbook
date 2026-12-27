@@ -1,4 +1,6 @@
-import { notFound } from "next/navigation";
+import { Goal, Shield, TrendingUp } from "lucide-react";
+import { notFound, redirect } from "next/navigation";
+import { getFplPrediction } from "@/lib/platform/queries";
 import { getEngineData, predictFixture, getRecentForm, ratingFor } from "@/lib/prediction/engine";
 import { ChartPanel } from "@/components/charts/ChartPanel";
 import { ColumnChart } from "@/components/charts/ColumnChart";
@@ -15,6 +17,9 @@ export default async function FixtureDetailPage({
 }) {
   const { id } = await params;
   const fixtureId = Number(id);
+  // Fantasy Premier League fixture numbers now lead to the full match page. The view below remains for when there's no database.
+  const linked = getFplPrediction(fixtureId);
+  if (linked) redirect(`/match/${linked.matchId}`);
   const data = await getEngineData();
   const fixture = data.fixtures.find((f) => f.id === fixtureId);
   if (!fixture) notFound();
@@ -61,7 +66,7 @@ export default async function FixtureDetailPage({
         <div className="flex items-center justify-between gap-4">
           <div className="flex-1 text-right">
             <h1 className="font-display text-2xl font-bold sm:text-3xl">{homeTeam.name}</h1>
-            <p className="font-mono text-sm text-foreground-muted">Home · xG {goals.lambdaHome.toFixed(2)}</p>
+            <p className="font-mono text-sm text-foreground-muted">Home, xG {goals.lambdaHome.toFixed(2)}</p>
             <div className="mt-2 flex justify-end">
               <FormStrip form={homeForm} />
             </div>
@@ -69,7 +74,7 @@ export default async function FixtureDetailPage({
           <div className="font-mono text-3xl font-bold text-foreground-muted sm:text-4xl">vs</div>
           <div className="flex-1 text-left">
             <h1 className="font-display text-2xl font-bold sm:text-3xl">{awayTeam.name}</h1>
-            <p className="font-mono text-sm text-foreground-muted">Away · xG {goals.lambdaAway.toFixed(2)}</p>
+            <p className="font-mono text-sm text-foreground-muted">Away, xG {goals.lambdaAway.toFixed(2)}</p>
             <div className="mt-2 flex justify-start">
               <FormStrip form={awayForm} />
             </div>
@@ -77,12 +82,12 @@ export default async function FixtureDetailPage({
         </div>
 
         <div className="mt-6 flex items-center justify-center gap-3">
-          <div className="rounded-xl bg-white/5 px-6 py-3 text-center">
+          <div className="rounded-xl bg-foreground/5 px-6 py-3 text-center">
             <p className="font-mono text-4xl font-bold">
               {match.mostLikelyScore.home}–{match.mostLikelyScore.away}
             </p>
             <p className="mt-1 text-xs text-foreground-muted">
-              Most likely scoreline · {Math.round(match.mostLikelyScore.prob * 100)}%
+              Most likely scoreline, {Math.round(match.mostLikelyScore.prob * 100)}%
             </p>
           </div>
         </div>
@@ -114,7 +119,7 @@ export default async function FixtureDetailPage({
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <ChartPanel title="Goals distribution" subtitle="Chance each side scores exactly this many goals.">
+        <ChartPanel icon={Goal} title="Goals distribution" subtitle="Chance each side scores exactly this many goals.">
           <ColumnChart
             categories={goalBuckets}
             series={[
@@ -128,10 +133,10 @@ export default async function FixtureDetailPage({
         </ChartPanel>
 
         <ChartPanel
-          title="Team strength going in"
+          icon={Shield} title="Team strength going in"
           subtitle="Expected goals per game against a league-average side. Scoring above 1.00 is good; conceding above 1.00 is bad."
         >
-          <ColumnChart
+          {homeRating.sampleWeight < 8 || awayRating.sampleWeight < 8 ? <p className="text-sm text-foreground-muted">Not available: one of these teams has too few top-flight results on record to measure.</p> : <ColumnChart
             categories={["Goals scored", "Goals conceded"]}
             series={[
               { name: `${homeTeam.short} (home)`, color: HOME_COLOR, values: [homeRating.attackHome, homeRating.defenceHome] },
@@ -141,13 +146,13 @@ export default async function FixtureDetailPage({
             decimals={2}
             reference={{ value: 1, label: "league avg" }}
             ariaLabel="Attack and defence strength of both teams relative to the league average"
-          />
+          />}
         </ChartPanel>
       </div>
 
       <ChartPanel
         className="mt-6"
-        title="Form and what's next"
+        icon={TrendingUp} title="Form and what's next"
         subtitle={`Running points over each side's last ${FORM_MATCHES} matches. The dashed step is the model's expected points from this fixture (3 × win + 1 × draw probability).`}
       >
         <TrendChart
@@ -190,7 +195,7 @@ export default async function FixtureDetailPage({
               >
                 {[
                   { label: `${homeTeam.short} wins`, n: h2hHomeWins, color: HOME_COLOR },
-                  { label: "Draws", n: h2hDraws, color: "#94a3b8" },
+                  { label: "Draws", n: h2hDraws, color: "var(--draw-color)" },
                   { label: `${awayTeam.short} wins`, n: h2hAwayWins, color: AWAY_COLOR },
                 ]
                   .filter((s) => s.n > 0)
@@ -198,7 +203,7 @@ export default async function FixtureDetailPage({
                     <div
                       key={s.label}
                       title={`${s.label}: ${s.n}`}
-                      className="flex items-center justify-center rounded-[3px] text-[0.65rem] font-semibold text-background"
+                      className="flex items-center justify-center rounded-[3px] text-[0.65rem] font-semibold text-ink"
                       style={{ flex: s.n, background: s.color }}
                     >
                       {s.n}
@@ -233,9 +238,9 @@ export default async function FixtureDetailPage({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-panel-border bg-white/[0.02] p-3 text-center">
+    <div className="rounded-lg border border-panel-border bg-foreground/[0.03] p-3 text-center">
       <p className="font-mono text-xl font-bold text-accent">{value}</p>
-      <p className="mt-1 text-[0.65rem] uppercase tracking-wide text-foreground-muted">{label}</p>
+      <p className="mt-1 text-[0.65rem] text-foreground-muted">{label}</p>
     </div>
   );
 }

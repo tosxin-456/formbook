@@ -1,9 +1,9 @@
 import type { RecentFormEntry } from "@/lib/prediction/teamStrength";
 
 const COLORS: Record<RecentFormEntry["result"], string> = {
-  W: "bg-accent text-background",
-  D: "bg-white/15 text-foreground",
-  L: "bg-danger/80 text-background",
+  W: "bg-accent text-ink",
+  D: "bg-foreground/15 text-foreground",
+  L: "bg-danger text-ink",
 };
 
 export function FormStrip({ form }: { form: RecentFormEntry[] }) {

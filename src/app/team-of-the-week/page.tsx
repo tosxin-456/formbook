@@ -1,3 +1,4 @@
+import { ChartPie, LayoutGrid, Star } from "lucide-react";
 import Link from "next/link";
 import { getTeamOfTheWeek } from "@/lib/prediction/totw";
 import { PitchView } from "@/components/totw/PitchView";
@@ -6,7 +7,7 @@ import { ChartLegend } from "@/components/charts/ChartLegend";
 import { ChartPanel } from "@/components/charts/ChartPanel";
 import { POSITION_COLORS, POSITION_ORDER } from "@/components/charts/theme";
 
-export const metadata = { title: "Team of the Week — Formbook" };
+export const metadata = { title: "Team of the Week | Formbook" };
 
 export default async function TeamOfTheWeekPage() {
   const totw = await getTeamOfTheWeek();
@@ -16,7 +17,7 @@ export default async function TeamOfTheWeekPage() {
       <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
         <h1 className="font-display text-3xl font-bold">Team of the Week</h1>
         <p className="panel mt-6 p-6 text-sm text-foreground-muted">
-          There&apos;s no upcoming gameweek to predict right now — check back closer to the next deadline.
+          There&apos;s no upcoming gameweek to predict right now. Check back closer to the next deadline.
         </p>
       </main>
     );
@@ -45,7 +46,7 @@ export default async function TeamOfTheWeekPage() {
       return {
         label: f.formation,
         value: gap,
-        display: picked ? `picked · ${f.total.toFixed(1)}` : `−${gap.toFixed(1)} pts`,
+        display: picked ? `picked, ${f.total.toFixed(1)}` : `−${gap.toFixed(1)} pts`,
         color: picked ? "var(--color-accent)" : "var(--color-draw)",
         emphasis: picked,
         title: `${f.formation}: ${f.total.toFixed(1)} predicted points`,
@@ -78,12 +79,12 @@ export default async function TeamOfTheWeekPage() {
         <div>
           <h1 className="font-display text-3xl font-bold">Team of the Week</h1>
           <p className="mt-1 text-sm text-foreground-muted">
-            {totw.gameweek.name} · Formation {totw.formation} · picked by predicted points, not opinion.
+            {totw.gameweek.name}, formation {totw.formation}, picked by predicted points, not opinion.
           </p>
         </div>
         <div className="panel px-4 py-2 text-right">
           <p className="font-mono text-2xl font-bold text-accent">{totw.totalPredictedPoints}</p>
-          <p className="text-[0.65rem] uppercase tracking-wide text-foreground-muted">Predicted total pts</p>
+          <p className="text-[0.65rem] text-foreground-muted">Predicted total pts</p>
         </div>
       </div>
 
@@ -92,19 +93,19 @@ export default async function TeamOfTheWeekPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <ChartPanel title="Predicted points, player by player" subtitle="The XI ranked by the model's expected FPL points. C = captain, V = vice-captain.">
+        <ChartPanel icon={Star} title="Predicted points, player by player" subtitle="The XI ranked by the model's expected FPL points. C = captain, V = vice-captain.">
           <ChartLegend items={POSITION_ORDER.map((pos) => ({ name: pos, color: POSITION_COLORS[pos] }))} />
           <BarList rows={playerRows} labelWidth="w-32" />
         </ChartPanel>
 
         <div className="space-y-6">
           <ChartPanel
-            title="Why this formation?"
-            subtitle="Points each alternative formation would give up against the one picked — the model tries every valid shape."
+            icon={LayoutGrid} title="Why this formation?"
+            subtitle="Points each alternative formation would give up against the one picked. The model tries every valid shape."
           >
             <BarList rows={formationRows} labelWidth="w-16" />
           </ChartPanel>
-          <ChartPanel title="Where the XI's points come from" subtitle="Predicted total across all eleven players, by scoring category. Red is points expected to be lost.">
+          <ChartPanel icon={ChartPie} title="Where the XI's points come from" subtitle="Predicted total across all eleven players, by scoring category. Red is points expected to be lost.">
             <BarList rows={breakdownRows} labelWidth="w-40" />
           </ChartPanel>
         </div>
@@ -112,7 +113,7 @@ export default async function TeamOfTheWeekPage() {
 
       <section className="panel mt-6 overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-white/[0.03] text-left text-xs uppercase tracking-wide text-foreground-muted">
+          <thead className="bg-foreground/[0.03] text-left text-xs text-foreground-muted">
             <tr>
               <th className="px-4 py-2.5">Player</th>
               <th className="px-4 py-2.5">Pos</th>
@@ -134,7 +135,7 @@ export default async function TeamOfTheWeekPage() {
                     <span className="ml-2 rounded bg-warning/20 px-1.5 py-0.5 font-mono text-[0.6rem] text-warning">C</span>
                   )}
                   {p.element.id === totw.viceCaptain.element.id && (
-                    <span className="ml-2 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[0.6rem] text-foreground-muted">V</span>
+                    <span className="ml-2 rounded bg-foreground/10 px-1.5 py-0.5 font-mono text-[0.6rem] text-foreground-muted">V</span>
                   )}
                 </td>
                 <td className="px-4 py-2.5 text-foreground-muted">{p.position}</td>

@@ -12,6 +12,7 @@ import {
   type TeamRating,
 } from "./teamStrength";
 import { predictMatch, type MatchPrediction } from "./poisson";
+import { getFplPrediction } from "@/lib/platform/queries";
 import { predictPlayerPoints, type PositionShort } from "./points";
 
 const NEUTRAL_RATING: TeamRating = {
@@ -151,6 +152,24 @@ export interface FixturePrediction {
   goals: FixtureGoalExpectation;
   match: MatchPrediction;
   headToHead: ReturnType<typeof getHeadToHead>;
+  /** The match page for this fixture, when the prediction came from the platform's own models. */
+  matchId: number | null;
+}
+
+/** Prefers the platform's stored prediction; falls back to this file's own model when there's no database. */
+function fromPlatform(fixtureId: number, own: FixtureGoalExpectation): { goals: FixtureGoalExpectation; match: MatchPrediction; matchId: number } | null {
+  const p = getFplPrediction(fixtureId);
+  if (!p) return null;
+  const mk = p.detail.markets, lines = mk.scorelines.map((x) => ({ home: x.h, away: x.a, prob: x.p }));
+  return {
+    matchId: p.matchId,
+    // Player rates are season averages, so the fixture is compared with the team's own season average.
+    goals: { lambdaHome: p.lh, lambdaAway: p.la, homeBaseline: p.usual.home ?? own.homeBaseline, awayBaseline: p.usual.away ?? own.awayBaseline },
+    match: {
+      lambdaHome: p.lh, lambdaAway: p.la, homeWin: p.p[0], draw: p.p[1], awayWin: p.p[2], over25: mk.over["2.5"], under25: 1 - mk.over["2.5"], btts: mk.btts,
+      mostLikelyScore: lines[0], topScorelines: lines.slice(0, 3), matrix: p.detail.matrix,
+    },
+  };
 }
 
 export async function predictFixture(fixture: FplFixture): Promise<FixturePrediction | null> {
@@ -159,8 +178,8 @@ export async function predictFixture(fixture: FplFixture): Promise<FixturePredic
   const away = data.teamById.get(fixture.team_a);
   if (!home || !away) return null;
 
-  const goals = predictFixtureGoals(data.ratings, data.league, data.matches, home.name, away.name);
-  const match = predictMatch(goals.lambdaHome, goals.lambdaAway);
+  const own = predictFixtureGoals(data.ratings, data.league, data.matches, home.name, away.name);
+  const { goals, match, matchId } = fromPlatform(fixture.id, own) ?? { goals: own, match: predictMatch(own.lambdaHome, own.lambdaAway), matchId: null };
   const headToHead = getHeadToHead(data.matches, home.name, away.name);
 
   return {
@@ -172,6 +191,7 @@ export async function predictFixture(fixture: FplFixture): Promise<FixturePredic
     goals,
     match,
     headToHead,
+    matchId,
   };
 }
 

@@ -18,7 +18,7 @@ export function FixtureConfidence({ fixtures }: { fixtures: FixturePrediction[] 
         display: `${Math.round(top * 100)}%`,
         color: outcome === "H" ? HOME_COLOR : outcome === "A" ? AWAY_COLOR : DRAW_COLOR,
         href: `/fixtures/${f.fixtureId}`,
-        title: `${f.homeTeam.name} ${Math.round(homeWin * 100)}% · Draw ${Math.round(draw * 100)}% · ${f.awayTeam.name} ${Math.round(awayWin * 100)}%`,
+        title: `${f.homeTeam.name} ${Math.round(homeWin * 100)}%, draw ${Math.round(draw * 100)}%, ${f.awayTeam.name} ${Math.round(awayWin * 100)}%`,
       };
     })
     .sort((a, b) => b.value - a.value);

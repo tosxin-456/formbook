@@ -13,7 +13,7 @@ export function OutcomeMarket({ rows, sorted = true }: { rows: MarketRow[]; sort
       {ordered.map((r) => (
         <div key={r.label} className="flex items-center gap-3">
           <span className="w-28 shrink-0 text-xs text-foreground-muted sm:w-32">{r.label}</span>
-          <div className="relative h-6 flex-1 overflow-hidden rounded-md bg-white/5">
+          <div className="relative h-6 flex-1 overflow-hidden rounded-md bg-foreground/5">
             <div
               className="absolute inset-y-0 left-0 rounded-md transition-[width]"
               style={{ width: `${Math.max(r.prob * 100, 2)}%`, background: r.color ?? "var(--color-accent)", opacity: 0.85 }}

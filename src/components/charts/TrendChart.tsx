@@ -79,7 +79,7 @@ export function TrendChart({
 
   const legend: LegendItem[] = [];
   if (series.length > 1) series.forEach((s) => legend.push({ name: s.name, color: s.color, kind: "line" }));
-  if (hasProjection) legend.push({ name: "Model prediction", color: "#94a3b8", kind: "dashed" });
+  if (hasProjection) legend.push({ name: "Model prediction", color: "#8f95c9", kind: "dashed" });
 
   const labelEvery = Math.max(1, Math.ceil(n / Math.max(Math.floor(plotW / 48), 1)));
 
@@ -198,7 +198,7 @@ export function TrendChart({
               >
                 <p className="font-mono text-[0.65rem] text-foreground-muted">
                   {labels[hover]}
-                  {hasProjection && hover >= (projectedFrom as number) ? " · predicted" : ""}
+                  {hasProjection && hover >= (projectedFrom as number) ? ", predicted" : ""}
                 </p>
                 {series.map((s) =>
                   s.values[hover] == null ? null : (

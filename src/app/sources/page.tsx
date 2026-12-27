@@ -1,83 +1,49 @@
+import { BookOpen, BrainCircuit, CircleOff, EyeOff, Globe, Goal, History, Hourglass } from "lucide-react";
+import Link from "next/link";
+import { getReport } from "@/lib/platform/queries";
+import { SOURCES } from "@/lib/platform/registry";
 import { ChartPanel } from "@/components/charts/ChartPanel";
 import { ColumnChart } from "@/components/charts/ColumnChart";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { AWAY_COLOR, HOME_COLOR } from "@/components/charts/theme";
 import { getSeasonSummaries } from "@/lib/prediction/insights";
 
-export const metadata = { title: "Data & sources — Formbook" };
-
-const LIVE_SOURCES = [
-  {
-    name: "Official Fantasy Premier League API",
-    role: "Live players, prices, form, minutes, and each player's underlying xG/xA per 90 — the backbone of every player-points prediction.",
-  },
-  {
-    name: "football-data.co.uk",
-    role: "Ten seasons of Premier League results, shots, and shots on target — the base the Dixon-Coles team-strength ratings are trained on.",
-  },
-  {
-    name: "vaastav/Fantasy-Premier-League (GitHub)",
-    role: "An open-source archive of past FPL seasons with exact gameweek numbers, used to power the Backtest page against real historical fixtures.",
-  },
-];
-
-const INSPIRATION = [
-  "Fantasy Football Scout",
-  "FPL Review",
-  "FPL.team",
-  "FPL Form",
-  "FPL Central",
-  "FPL Vault",
-  "LiveFPL",
-  "FPL Gameweek",
-  "Fantasy Football Fix",
-  "Fantasy Football Hub",
-  "Understat",
-  "FBref",
-  "Sofascore",
-  "FotMob",
-  "WhoScored",
-  "Transfermarkt",
-  "FootyStats",
-  "Soccerway",
-  "Flashscore",
-  "365Scores",
-  "The Analyst",
-  "FPL Optimized",
-  "Fantasy Football Pundit",
-  "Premier Fantasy Tools",
-  "FPL Data",
-  "FPL Statistics",
-  "FPL Rotation Planner",
-  "FPL Dashboard",
-  "FPL Guru",
-  "FPL Discovery",
-  "FPL Bot",
-];
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Data & sources | Formbook" };
 
 export default function SourcesPage() {
   const seasons = getSeasonSummaries();
   const seasonLabels = seasons.map((s) => s.season.slice(2));
-  const totalMatches = seasons.reduce((sum, s) => sum + s.matches, 0);
 
+  const report = getReport(), sources = SOURCES.filter((x) => x.access === "open");
   return (
-    <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Data &amp; sources</h1>
-      <p className="mt-3 text-sm text-foreground-muted">
-        Formbook only claims to use what it actually fetches. Here&apos;s the honest split between what
-        powers a live prediction, and what this site&apos;s idea of &quot;good FPL scouting&quot; is
-        borrowed from.
-      </p>
-
-      <h2 className="mt-10 font-display text-xl font-semibold">What the model learns from</h2>
-      <p className="mt-2 text-sm text-foreground-muted">
-        {totalMatches.toLocaleString()} Premier League matches across {seasons.length} seasons, plus every result from
-        the current season as it&apos;s played. Older matches count for less, on a ~2.5 year half-life.
-      </p>
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <h1 className="font-display text-3xl font-bold">How the model works</h1>
+      <div className="mt-4 max-w-prose space-y-6 text-[0.95rem] leading-relaxed">
+        <section><h2 className="flex items-center gap-3 font-display text-xl font-bold"><span className="icon-tile"><BrainCircuit size={19} aria-hidden="true" /></span>From results to percentages</h2>
+          <p className="mt-2">Every match since 1993 in 22 European divisions, and since 2012 in 16 more leagues, is replayed in date order. After each one the teams&apos; ratings move: an Elo rating for overall strength, and separate attack and defence ratings fitted to goals and shots. A result loses half its weight after about six months.</p>
+          <p className="mt-3">For a new match, five models read those ratings along with recent form, shots, finishing and past meetings. Their answers are combined, with more say going to the ones that did best on a season none of them had trained on{report && ", and none at all to those that added nothing"}. A separate goals model gives each side&apos;s expected goals, which become the scoreline grid, over and under, both teams to score and the half-time figures.</p></section>
+        <section><h2 className="flex items-center gap-3 font-display text-xl font-bold"><span className="icon-tile"><EyeOff size={19} aria-hidden="true" /></span>No peeking</h2>
+          <p className="mt-2">A match is only ever described by what was known the day before. Models are trained on older seasons, tuned on the next, weighted on the one after that, and scored on seasons they have never touched. The results are on the <Link className="link" href="/performance">track record</Link> page, including where the model loses.</p></section>
+        <section><h2 className="flex items-center gap-3 font-display text-xl font-bold"><span className="icon-tile"><BookOpen size={19} aria-hidden="true" /></span>What the words mean</h2>
+          <dl className="mt-2 space-y-2">
+            <div><dt className="inline font-bold">Expected goals (xG): </dt><dd className="inline">how many goals a side&apos;s chances are worth. Before a match, it&apos;s how many the model expects.</dd></div>
+            <div><dt className="inline font-bold">Likely range: </dt><dd className="inline">where the percentage would land in 8 of 10 simulations if the team ratings are a little off.</dd></div>
+            <div><dt className="inline font-bold">Data confidence: </dt><dd className="inline">how much history and shot data there is and how far the models agree. It isn&apos;t the chance of being right.</dd></div>
+            <div><dt className="inline font-bold">Error score: </dt><dd className="inline">log loss. It punishes confident mistakes, so lower is better.</dd></div>
+          </dl></section>
+        <section><h2 className="flex items-center gap-3 font-display text-xl font-bold"><span className="icon-tile"><CircleOff size={19} aria-hidden="true" /></span>What it leaves out</h2>
+          <p className="mt-2">Injuries, suspensions and line-ups are shown where a source has them but don&apos;t change the percentages, because there is no past record to test their effect on. Bookmaker prices are used only as a yardstick, never as an input.</p></section>
+        <section><h2 className="flex items-center gap-3 font-display text-xl font-bold"><span className="icon-tile"><Globe size={19} aria-hidden="true" /></span>Sources and licences</h2>
+          <ul className="mt-2 space-y-2">{sources.map((x) => <li key={x.id}><a className="link" href={x.website} target="_blank" rel="noopener noreferrer">{x.name}</a>: {x.category.toLowerCase()}. {x.terms}</li>)}</ul>
+          <p className="mt-3">Status, gaps and the sources that were ruled out are in the <Link className="link" href="/data">data centre</Link>. The original gameweek archive comes from <a className="link" href="https://github.com/vaastav/Fantasy-Premier-League" target="_blank" rel="noopener noreferrer">vaastav/Fantasy-Premier-League</a>. Front-page photo: Anfield Road Stand by FYI2023, public domain, via <a className="link" href="https://commons.wikimedia.org/wiki/File:Anfield_Road_Stand_in_May_2024.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>. Club crests belong to the clubs.</p></section>
+      </div>
+      <h2 className="flex items-center gap-3 mt-10 font-display text-xl font-bold"><span className="icon-tile"><History size={19} aria-hidden="true" /></span>The original Premier League model</h2>
+      <p className="mt-1 max-w-prose text-sm text-foreground-muted">Still used for player saves, and as a stand-in when the database isn&apos;t there.</p>
       <div className="mt-4 space-y-4">
         <ChartPanel
-          title="How much each season still counts"
-          subtitle="Average weight of a match from that season in today's ratings — 100% would mean it was played today."
+          icon={Hourglass} title="How much each season still counts"
+          subtitle="Average weight of a match from that season in today's ratings. 100% would mean it was played today."
         >
           <ColumnChart
             categories={seasonLabels}
@@ -89,7 +55,7 @@ export default function SourcesPage() {
           />
           <p className="mt-2 font-mono text-[0.65rem] text-foreground-muted">Seasons shown by the year they start, e.g. 16 = 2016-17.</p>
         </ChartPanel>
-        <ChartPanel title="Goals per match, season by season" subtitle="Home and away scoring in the training data — home advantage is the gap between the lines.">
+        <ChartPanel icon={Goal} title="Goals per match, season by season" subtitle="Home and away scoring in the training data. Home advantage is the gap between the lines.">
           <TrendChart
             labels={seasonLabels}
             series={[
@@ -102,41 +68,6 @@ export default function SourcesPage() {
         </ChartPanel>
       </div>
 
-      <h2 className="mt-10 font-display text-xl font-semibold">What actually feeds a prediction</h2>
-      <div className="mt-4 space-y-3">
-        {LIVE_SOURCES.map((s) => (
-          <div key={s.name} className="panel p-4">
-            <p className="font-semibold">{s.name}</p>
-            <p className="mt-1 text-sm text-foreground-muted">{s.role}</p>
-          </div>
-        ))}
-      </div>
-
-      <h2 className="mt-10 font-display text-xl font-semibold">Sites this project is inspired by</h2>
-      <p className="mt-2 text-sm text-foreground-muted">
-        None of these are scraped or called by Formbook — most don&apos;t offer a public API, and several
-        are paid, subscriber-run scouting sites that deserve to keep it that way. They&apos;re listed here
-        because they&apos;re the reference points for what a serious FPL scouting tool looks like, and
-        Formbook&apos;s feature set (scoreline probabilities, underlying xG, a data-built Team of the
-        Week) is shaped by what makes those sites useful.
-      </p>
-      <ul className="mt-4 flex flex-wrap gap-2">
-        {INSPIRATION.map((name) => (
-          <li
-            key={name}
-            className="rounded-full border border-panel-border bg-panel px-3 py-1 text-xs text-foreground-muted"
-          >
-            {name}
-          </li>
-        ))}
-      </ul>
-
-      <h2 className="mt-10 font-display text-xl font-semibold">Not currently used</h2>
-      <p className="mt-2 text-sm text-foreground-muted">
-        StatsBomb Open Data (limited competition/season coverage, doesn&apos;t include the Premier League
-        seasons this model needs) and FIFA+ (match footage, not structured data) were both considered and
-        left out for now.
-      </p>
     </main>
   );
 }

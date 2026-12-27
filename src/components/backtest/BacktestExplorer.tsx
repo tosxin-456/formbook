@@ -1,5 +1,6 @@
 "use client";
 
+import { Percent, Scale, Target } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { SeasonBacktest, BacktestFixture } from "@/lib/prediction/backtest";
 import { TrendChart } from "@/components/charts/TrendChart";
@@ -159,14 +160,14 @@ export function BacktestExplorer({ initialSeasons }: { initialSeasons: string[] 
           <AccuracyStat label="Result correct" value={pct(data.accuracy.resultAccuracy)} />
           <AccuracyStat label="Exact score" value={pct(data.accuracy.exactScoreAccuracy)} />
           <AccuracyStat label="Avg. confidence" value={pct(data.accuracy.avgProbOfActualResult)} />
-          <AccuracyStat label="Always-home baseline" value={`${Math.round(trend?.baselineFinal ?? 0)}%`} muted />
+          <AccuracyStat label="Always-home baseline" value={trend ? `${Math.round(trend.baselineFinal)}%` : "Not available"} muted />
         </div>
       )}
 
       {trend && trend.labels.length > 1 && (
         <div className="mt-6 space-y-4">
           <ChartPanel
-            title="Model vs always picking the home win"
+            icon={Scale} title="Model vs always picking the home win"
             subtitle="Running % of results called correctly, gameweek by gameweek. The model has to beat the lazy baseline to be worth anything."
           >
             <TrendChart
@@ -182,7 +183,7 @@ export function BacktestExplorer({ initialSeasons }: { initialSeasons: string[] 
           </ChartPanel>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <ChartPanel title="Accuracy each gameweek" subtitle="Share of that gameweek's results the model called correctly.">
+            <ChartPanel icon={Target} title="Accuracy each gameweek" subtitle="Share of that gameweek's results the model called correctly.">
               <ColumnChart
                 categories={trend.labels.map((l) => l.replace("GW", ""))}
                 series={[{ name: "Correct", color: HOME_COLOR, values: trend.weekly }]}
@@ -196,7 +197,7 @@ export function BacktestExplorer({ initialSeasons }: { initialSeasons: string[] 
 
             {calibration && calibration.categories.length > 1 && (
               <ChartPanel
-                title="Can you trust the percentages?"
+                icon={Percent} title="Can you trust the percentages?"
                 subtitle="Every probability the model issued, grouped. When it says 30%, that outcome should happen about 30% of the time."
               >
                 <ColumnChart
@@ -218,7 +219,7 @@ export function BacktestExplorer({ initialSeasons }: { initialSeasons: string[] 
       {data && (
         <p className="mt-2 text-xs text-foreground-muted">
           Across all {data.accuracy.fixturesCount} fixtures in {season}. &quot;Avg. confidence&quot; is the
-          average probability the model put on whatever actually happened — a coin-flip model averages
+          average probability the model put on whatever actually happened. A coin-flip model averages
           33%; a perfect one averages 100%.
         </p>
       )}
@@ -236,7 +237,7 @@ function AccuracyStat({ label, value, muted = false }: { label: string; value: s
   return (
     <div className="panel p-3 text-center">
       <p className={`font-mono text-xl font-bold ${muted ? "text-foreground-muted" : "text-accent"}`}>{value}</p>
-      <p className="mt-1 text-[0.65rem] uppercase tracking-wide text-foreground-muted">{label}</p>
+      <p className="mt-1 text-[0.65rem] text-foreground-muted">{label}</p>
     </div>
   );
 }
@@ -255,7 +256,7 @@ function FixtureRow({ f }: { f: BacktestFixture }) {
 
       <div className="flex items-center gap-6">
         <div className="text-center">
-          <p className="text-[0.65rem] uppercase tracking-wide text-foreground-muted">Predicted</p>
+          <p className="text-[0.65rem] text-foreground-muted">Predicted</p>
           <p className="font-mono text-lg font-bold">
             {f.predicted.mostLikelyScore.home}-{f.predicted.mostLikelyScore.away}
           </p>
@@ -270,7 +271,7 @@ function FixtureRow({ f }: { f: BacktestFixture }) {
         </div>
 
         <div className="text-center">
-          <p className="text-[0.65rem] uppercase tracking-wide text-foreground-muted">Actual</p>
+          <p className="text-[0.65rem] text-foreground-muted">Actual</p>
           <p className="font-mono text-lg font-bold">
             {f.actual.hg}-{f.actual.ag}
           </p>

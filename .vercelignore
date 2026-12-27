@@ -1,0 +1,12 @@
+# Replaces .gitignore for deployments, so that the packed database is sent and nothing private is.
+/node_modules
+/.next
+/.git
+/.claude
+/docs
+/tests
+.env*
+*.log
+*.tsbuildinfo
+/data/*
+!/data/formbook.db.zst

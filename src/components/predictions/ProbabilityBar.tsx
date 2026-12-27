@@ -33,7 +33,7 @@ export function OutcomeBar({
 
 export function MiniBar({ value, colorClass = "bg-accent" }: { value: number; colorClass?: string }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/5">
       <div className={`h-full ${colorClass}`} style={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }} />
     </div>
   );

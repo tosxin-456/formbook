@@ -1,55 +1,27 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono, Inter } from "next/font/google";
+import { Parkinsans, Protest_Strike } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
+const body = Parkinsans({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
+const headline = Protest_Strike({ variable: "--font-headline", weight: "400", subsets: ["latin", "latin-ext"] });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const title = "Formbook — a real prediction engine for the Premier League";
+const title = "Formbook: football match predictions, with the working shown";
 const description =
-  "Scoreline predictions, FPL points projections, and a data-built Team of the Week — computed live from a Dixon-Coles model, ten seasons of results, and the official FPL API.";
+  "Win, draw and goal probabilities for 38 leagues, tested on seasons the model never saw. Plus player comparison across leagues, Premier League player points and shot maps.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: {
-    title,
-    description,
-    type: "website",
-  },
-};
+export const metadata: Metadata = { title, description, openGraph: { title, description, type: "website" } };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${inter.variable} h-full`}
-    >
-      <body className="min-h-full flex flex-col antialiased">
+    <html lang="en" className={`${body.variable} ${headline.variable} h-full`}>
+      <body className="min-h-full antialiased">
         <Header />
-        <div className="flex-1">{children}</div>
-        <Footer />
+        <div className="flex min-h-screen flex-col pb-20 lg:pb-0 lg:pl-60">
+          <div className="flex-1">{children}</div>
+          <Footer />
+        </div>
       </body>
     </html>
   );

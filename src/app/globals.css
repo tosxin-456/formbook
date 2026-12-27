@@ -1,24 +1,35 @@
 @import "tailwindcss";
 
+/* A floodlit night: deep indigo ground, sky blue for home, amber for away, coral for the thing to look at. */
 :root {
-  --background: #05070a;
-  --background-elevated: #0b0f16;
-  --panel: #0f141d;
-  --panel-border: #1e2733;
-  --foreground: #e7edf5;
-  --foreground-muted: #8a97a8;
+  color-scheme: dark;
+  --background: #0e1036;
+  --background-elevated: #262a68;
+  --panel: #181a4b;
+  --panel-hover: #20235e;
+  --panel-border: #31357a;
+  --foreground: #f3f4ff;
+  --foreground-muted: #aeb3e2;
 
-  --accent: #34d399;
-  --accent-dim: #14532d;
-  --accent-bright: #6ee7b7;
+  /* Dark text for use on any bright fill. */
+  --ink: #0b0c2e;
 
-  --secondary: #38bdf8;
-  --warning: #fbbf24;
-  --danger: #f87171;
+  --night: #13153f;
+  --night-line: #2b2f70;
+  --flood: #ff7d8f;
 
-  --home-color: #34d399;
-  --draw-color: #94a3b8;
-  --away-color: #38bdf8;
+  --accent: #5fb1ff;
+  --accent-dim: #23408a;
+  --accent-bright: #8cc7ff;
+
+  --secondary: #a5bcff;
+  --warning: #ffcb6b;
+  --danger: #ff8f86;
+
+  /* Home, draw and away keep these colours on every page. */
+  --home-color: #3d9bf0;
+  --draw-color: #8f95c9;
+  --away-color: #d98a1f;
 }
 
 @theme inline {
@@ -28,6 +39,11 @@
   --color-panel-border: var(--panel-border);
   --color-foreground: var(--foreground);
   --color-foreground-muted: var(--foreground-muted);
+  --color-panel-hover: var(--panel-hover);
+  --color-ink: var(--ink);
+  --color-night: var(--night);
+  --color-night-line: var(--night-line);
+  --color-flood: var(--flood);
 
   --color-accent: var(--accent);
   --color-accent-dim: var(--accent-dim);
@@ -41,65 +57,184 @@
   --color-draw: var(--draw-color);
   --color-away: var(--away-color);
 
-  --font-display: var(--font-space-grotesk);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-sans: var(--font-inter);
+  --font-display: var(--font-headline);
+  --font-mono: var(--font-body);
+  --font-sans: var(--font-body);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  background-image:
-    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(52, 211, 153, 0.09), transparent 60%),
-    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(56, 189, 248, 0.06), transparent 60%),
-    linear-gradient(
-      to bottom,
-      transparent,
-      transparent
-    );
+  font-family: var(--font-body), system-ui, sans-serif;
 }
 
+/* In the components layer so utility classes can still adjust them. */
+@layer components {
+/* Headings and scores look like a hand-painted terrace banner. The face has one weight, so bold must never be faked. */
 .font-display {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-headline), Impact, sans-serif;
+  font-synthesis: none;
+  line-height: 1.08;
 }
-
+.icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.7rem;
+  background: var(--background-elevated);
+  color: var(--accent-bright);
+}
 .font-mono {
-  font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .panel {
   background: var(--panel);
   border: 1px solid var(--panel-border);
-  border-radius: 0.75rem;
-}
-
-.grid-fade {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+  border-radius: 1rem;
 }
 
 .prob-bar {
   height: 0.5rem;
-  border-radius: 999px;
+  border-radius: 2px;
   overflow: hidden;
   display: flex;
-  background: rgba(255, 255, 255, 0.06);
+  gap: 2px;
+}
+
+.link {
+  color: var(--secondary);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 120ms, border-color 120ms, transform 120ms;
+}
+.btn:hover {
+  border-color: var(--foreground-muted);
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn[aria-pressed="true"],
+.btn[aria-selected="true"],
+.btn-solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.btn-solid:hover {
+  background: var(--accent-bright);
+}
+.field {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  font-size: 0.875rem;
+}
+
+}
+
+:focus-visible {
+  outline: 3px solid var(--flood);
+  outline-offset: 2px;
+}
+.on-night :focus-visible {
+  outline-color: var(--flood);
+}
+
+@layer components {
+/* The coupon: 1, X and 2 fill up with the chance of each result. */
+.coupon-cell {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--panel-border);
+  border-radius: 0.6rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+.coupon-cell::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--fill);
+  background: var(--tone);
+  opacity: 0.32;
+  z-index: -1;
+  transition: height 260ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.coupon-cell[data-top="true"] {
+  border-color: var(--tone);
+  background: var(--tone);
+  color: var(--ink);
+}
+.coupon-cell[data-top="true"]::before {
+  display: none;
+}
+
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
 }
 
 ::selection {
-  background: var(--accent-dim);
-  color: var(--accent-bright);
+  background: var(--flood);
+  color: var(--ink);
 }
 
-.scrollbar-thin::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border) transparent;
 }
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: var(--panel-border);
-  border-radius: 999px;
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* One scale for the banner face, stepped by about a quarter each time. */
+.font-display.text-lg { font-size: 1.2rem; line-height: 1.15; }
+.font-display.text-xl { font-size: 1.45rem; line-height: 1.12; }
+.font-display.text-2xl { font-size: 1.8rem; line-height: 1.08; }
+.font-display.text-3xl { font-size: 2.2rem; line-height: 1.05; }
+.font-display.text-4xl { font-size: 2.75rem; line-height: 1.02; }
+@media (min-width: 640px) {
+  .font-display.sm\:text-2xl { font-size: 1.8rem; }
+  .font-display.sm\:text-3xl { font-size: 2.3rem; }
+  .font-display.sm\:text-4xl { font-size: 2.9rem; }
+  .font-display.sm\:text-5xl { font-size: 3.7rem; line-height: 1; }
 }

@@ -37,7 +37,7 @@ export function ScatterChart({
   yTitle,
   invertY = false,
   guide,
-  color = "#38bdf8",
+  color = "#3d9bf0",
   height = 320,
   xShort,
   yShort,
@@ -143,7 +143,7 @@ export function ScatterChart({
               >
                 <p className="font-display font-semibold text-foreground">{hovered.label}</p>
                 <p className="font-mono text-[0.65rem] text-foreground-muted">
-                  {`${xShort ?? xTitle}: ${fmt(hovered.x)}${unit} · ${yShort ?? yTitle}: ${fmt(hovered.y)}${unit}`}
+                  {`${xShort ?? xTitle}: ${fmt(hovered.x)}${unit}, ${yShort ?? yTitle}: ${fmt(hovered.y)}${unit}`}
                 </p>
               </div>
             )}

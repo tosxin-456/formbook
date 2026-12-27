@@ -37,7 +37,7 @@ export function TrackRecord() {
         <span className="font-mono font-semibold text-foreground">{Math.round(result.accuracy.resultAccuracy * 100)}%</span> of{" "}
         {result.accuracy.fixturesCount} results correctly using only what was known before each gameweek.{" "}
         <Link href="/backtest" className="text-secondary hover:underline">
-          Explore the backtest →
+          Explore the backtest
         </Link>
       </p>
       <TrendChart

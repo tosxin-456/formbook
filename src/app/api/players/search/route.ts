@@ -11,6 +11,7 @@ export async function GET(request: Request) {
     const position = data.elementTypeById.get(e.element_type);
     return {
       id: e.id,
+      code: e.code,
       webName: e.web_name,
       fullName: `${e.first_name} ${e.second_name}`,
       team: team ? { id: team.id, name: team.name, short: team.short_name } : null,

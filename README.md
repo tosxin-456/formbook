@@ -1,54 +1,57 @@
 # Formbook
 
-A real prediction engine for the Premier League — not a mockup. Scoreline
-predictions, FPL points projections, and an auto-picked Team of the Week,
-all computed from live data.
+Football match predictions across 38 leagues, with the reasons, the doubts and the track record shown. Search any two clubs for their full head to head, ratings and player match-ups, browse every past result by date, and see the best players in each position. Also Premier League fantasy points, a player comparison across leagues, and shot maps.
 
-## What it does
+Predictions are estimates. The bookmakers' average is still more accurate than this model, and betting on the gaps between them lost money in testing. The Track record page has the figures.
 
-- **Player search** — find any Premier League player, see their next
-  fixture's predicted scoreline and their projected FPL points, broken down
-  by appearance, goals, assists, clean sheet, saves, defensive contribution
-  and bonus.
-- **Fixture predictions** — every upcoming match gets a full scoreline
-  probability grid, win/draw/loss odds, BTTS, over/under 2.5, and
-  head-to-head history between the two sides.
-- **Team of the Week** — the highest predicted-points XI for the next
-  gameweek, picked automatically across every valid FPL formation, with a
-  captain and vice-captain chosen by the same numbers.
-- **Blog** — a written explanation of the model, under `/blog`.
+## Run it
 
-## How predictions are built
-
-1. **Team strength** comes from a Dixon-Coles adjusted Poisson model, fitted
-   from ten seasons of Premier League results (`src/data/history.json`,
-   sourced from football-data.co.uk) plus this season's already-played
-   fixtures pulled live from the official FPL API. Recency is handled with
-   an exponential decay (~2.5 year half-life), so recent form dominates
-   without discarding the long-run picture entirely.
-2. **Head-to-head history** between the two specific teams in a fixture
-   nudges the prediction when there's enough of a sample (3+ meetings).
-3. **Player points** scale a player's own expected-goals/assists-per-90
-   (straight from the FPL API) by how the Dixon-Coles model rates their
-   team's attack in that specific fixture, then applies the current FPL
-   scoring rules for their position — including clean sheets, saves,
-   defensive contribution, and bonus.
-
-Full writeup: [`/blog/methodology`](src/app/blog/methodology/page.tsx).
-
-## Running it
+Needs Node 24 or newer.
 
 ```bash
 npm install
+npm run data:setup    # first time only: imports results, trains the models, predicts
 npm run dev
 ```
 
-The historical dataset is already committed at `src/data/history.json`. To
-regenerate it from football-data.co.uk (e.g. to add a newer season):
+`data:setup` downloads about thirty years of results and takes several minutes. Without it the app still runs, using the original Premier League model.
 
-```bash
-npm run build:data
-```
+| Command | What it does |
+| --- | --- |
+| `npm run data:refresh` | New results, fixtures, odds and injuries, then predicts again. Run it daily. |
+| `npm run data:train` | Retrains and re-tests every model. Worth doing every few months. |
+| `npm run data:predict` | Predicts again from stored data. |
+| `node scripts/platform.ts sync statsbomb 1900` | Full player and shot import (about 540 MB of downloads). Safe to stop and resume. |
+| `node scripts/platform.ts detail` | Counts passes, duels, pressures and the rest for StatsBomb matches already stored. New imports do this themselves. |
+| `node scripts/platform.ts scores` | Matches players across sources, then saves position scores for the current weights and trains the season estimate. Run it after any player import. |
+| `node scripts/platform.ts squads` | Whole-squad season totals from API-Football. Needs a key and has not been run against a real account. Stops before the day's allowance is spent; run it again to carry on. |
+| `node scripts/platform.ts sync wikipedia` | Squads for every top flight. Slow on purpose, about two hours the first time. Safe to stop and resume; a club you open is fetched on the spot. |
+| `node scripts/platform.ts rate` | Rates every club on one scale. `data:refresh` does this too. |
+| `npm test` | Tests for imports, normalisation, leakage and the models. |
 
-Everything else — players, fixtures, current-season results — is fetched
-live from the official Fantasy Premier League API at request time.
+You can also start imports from the Data centre page.
+
+## Pages
+
+- **Matches**: every predicted fixture, and past results by date, team, league or season. **Scanner** finds the clear calls.
+- **Match page**: result, scorelines, goals, halves, reasons, model disagreements, odds.
+- **Team v team**: any two clubs. Every meeting, attack and defence ratings, an estimate if they played now, and each player against their opposite number, by position or shirt.
+- **Top by position**: opens on the season's best in every position, taken from players in the Champions League. It uses an estimate from our own model, and says so. Other lists cover one league, all of Europe, or older fully counted competitions, and can be ordered by any recorded figure. Search any player to see his main rank.
+- **Player rankings**: opens on every fully counted competition together. A score out of 100 for each position, with the parts, percentiles, trust and what's missing. Lists for young, improved, underrated, defending, creating, finishing and more. Each player has a report. Weights can be changed on **How scores are weighted**.
+- **Player data coverage** (in the Data centre): what each source holds, leaves out and allows.
+- **Compare players**: up to four, from any league or season in the data. Player cards, a shape chart, head-to-head bars and a map of every player.
+- **Compare matches**: tick matches in any list.
+- **Players** and **Team of the week**: Premier League fantasy points.
+- **Shot maps**, **Track record**, **Data centre**, **How it works**.
+
+## Keys
+
+None are required. Copy `.env.example` to `.env.local` to add any. StatsBomb's open data, which every position score rests on, is free for research and **non-commercial use only**. The three keyed integrations are written to the providers' documentation but have not been run against real accounts.
+
+## Hosting
+
+`npm run deploy` packs the database (about 290 MB down to 41 MB) and publishes the app with it to Vercel. Each new server unpacks its own copy, so the first page after a quiet spell is slow. The live site is a snapshot: run `npm run data:refresh`, then deploy again, to update it.
+
+The data is never committed, because its providers' terms don't allow it to be passed on. That is also why pushing to GitHub doesn't deploy (`vercel.json` turns it off): a build from the repository alone would have no data. Imports and weight changes only work where the real database lives.
+
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

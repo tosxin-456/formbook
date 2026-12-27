@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Search } from "lucide-react";
+import { PlayerPhoto } from "@/components/layout/Crest";
 
 interface PlayerResult {
   id: number;
+  code: number;
   webName: string;
   fullName: string;
   team: { id: number; name: string; short: string } | null;
@@ -48,12 +51,15 @@ export function PlayerSearchBox({ autoFocus = false }: { autoFocus?: boolean }) 
   return (
     <div className="w-full">
       <div className="relative">
+        <Search size={20} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-foreground-muted" />
         <input
+          type="search"
+          aria-label="Search a player"
           autoFocus={autoFocus}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search a player — e.g. Haaland, Salah, Palmer…"
-          className="w-full rounded-lg border border-panel-border bg-panel px-4 py-3 text-sm outline-none placeholder:text-foreground-muted focus:border-accent"
+          placeholder="Search a player, e.g. Haaland or Palmer"
+          className="field w-full !pl-12 !text-base"
         />
         {loading && (
           <span className="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-xs text-foreground-muted">
@@ -68,12 +74,13 @@ export function PlayerSearchBox({ autoFocus = false }: { autoFocus?: boolean }) 
             <li key={p.id}>
               <Link
                 href={`/players/${p.id}`}
-                className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-white/5"
+                className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-foreground/5"
               >
-                <div>
+                <PlayerPhoto code={p.code} name={p.webName} size={44} />
+                <div className="min-w-0 flex-1">
                   <p className="font-medium">{p.webName}</p>
                   <p className="text-xs text-foreground-muted">
-                    {p.position} · {p.team?.short ?? "—"} · £{p.nowCost.toFixed(1)}m
+                    {[p.position, p.team?.name].filter(Boolean).join(", ")}, £{p.nowCost.toFixed(1)}m
                   </p>
                 </div>
                 <div className="text-right font-mono text-sm">
