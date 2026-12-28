@@ -88,6 +88,7 @@ const SAME_CLUB: Record<string, string> = {
   "Partizan": "Partizan Belgrade", "Ferencvárosi TC": "Ferencvaros", "Budapest Honved SE": "Honved", "Kispesti Honved": "Honved", "Budapesti Voros Lobogo": "MTK", "Raba ETO Gyor": "Gyori ETO", "CDNA Sofia": "CSKA Sofia", "Vitosha Sofia": "Levski Sofia",
   "Flora Tallinn": "FC Flora", "FK Žalgiris": "Zalgiris Vilnius", "FK Zalgiris Vilnius": "Zalgiris Vilnius", "HSK Zrinjski Mostar": "Zrinjski Mostar", "SK Slovan Bratislava": "Slovan Bratislava", "ŠK Slovan Bratislava": "Slovan Bratislava", "SK Slavia Praha": "Slavia Praha",
   "Spartak TAZ Trnava": "Spartak Trnava", "FK Crvena Zvezda": "Crvena Zvezda", "FK Shakhtar Donetsk": "Shakhtar Donetsk", "AC Sparta Praha": "Sparta Praha",
+  "Slavia Prague": "Slavia Praha", "Sparta Prague": "Sparta Praha", "Red Star Belgrade": "Crvena Zvezda", "Ludogorets Razgrad": "PFC Ludogorets Razgrad", "Omonia": "Omonia Nicosia", "Celje": "NK Celje", "Rijeka": "HNK Rijeka", "AGF": "Aarhus", "Pafos": "Paphos FC", "Universitatea Craiova": "Univ. Craiova",
 };
 /** Clubs that look like another one by name but aren't. */
 const OWN_CLUB = new Set(["B 1903 Kobenhavn", "B 1909 Odense", "B 1913 Odense", "BSG Chemie Leipzig", "Cork Hibernians", "Cork Celtic", "FC Reipas Lahti", "OPS Oulu", "DOS Utrecht", "KB Kobenhavn"]);
@@ -110,7 +111,7 @@ export function placeClub(db: Db, name: string, country: string, source: string,
   return id;
 }
 
-function saveCup(store: Store, run: Run, comp: string, season: string, list: CupMatch[], added: string[]): void {
+export function saveCup(store: Store, run: Run, comp: string, season: string, list: CupMatch[], added: string[]): void {
   transaction(store.db, () => {
     for (const m of list) {
       const hc = countryOf(m.homeCode, m.home), ac = countryOf(m.awayCode, m.away);
@@ -125,7 +126,7 @@ function saveCup(store: Store, run: Run, comp: string, season: string, list: Cup
 export function addCups(db: Db): void {
   for (const c of EUROPE) db.prepare("INSERT OR IGNORE INTO competitions VALUES (?, ?, 'Europe', 1, 1)").run(c.id, c.name);
 }
-const seasonName = (y: number) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+export const seasonName = (y: number) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 
 /** openfootball's European seasons. Finished seasons are fetched once. */
 export async function syncEuropeanSeasons(store: Store, run: Run): Promise<void> {

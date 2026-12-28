@@ -140,7 +140,7 @@ export function parsePlayer(text: string, club: string): Pick<SquadPlayer, "role
 
 interface Page { title: string; missing?: boolean; revisions?: { slots: { main: { content: string } } }[]; thumbnail?: { source: string }; pageimage?: string }
 interface Answer { error?: { code: string; info: string }; continue?: Record<string, string>; query?: { pages?: Page[]; redirects?: { from: string; to: string }[]; normalized?: { from: string; to: string }[] } }
-async function ask(db: Db, params: Record<string, string>): Promise<Answer> {
+export async function ask(db: Db, params: Record<string, string>): Promise<Answer> {
   for (let i = 0; ; i++) {
     const a = JSON.parse(await fetchText(db, SOURCE, `https://en.wikipedia.org/w/api.php?${new URLSearchParams({ action: "query", format: "json", formatversion: "2", ...params })}`, { gapMs: 1000, attempts: 6 })) as Answer;
     if (!a.error) return a;
@@ -148,7 +148,7 @@ async function ask(db: Db, params: Record<string, string>): Promise<Answer> {
     await new Promise((r) => setTimeout(r, 2500 * (i + 1)));
   }
 }
-const content = (p: Page | undefined) => p?.revisions?.[0]?.slots.main.content ?? "";
+export const content = (p: Page | undefined) => p?.revisions?.[0]?.slots.main.content ?? "";
 
 /** Whether a page is this club's own. The name has to fit and the page has to place it in the right country. */
 export function isClubPage(title: string, intro: string, club: string, country: string): boolean {

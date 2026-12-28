@@ -1,4 +1,4 @@
-// Command line for the data platform: node scripts/platform.ts <setup|refresh|sync|detail|squads|scores|backfill|rate|train|predict> [source] [n]
+// Command line for the data platform: node scripts/platform.ts <setup|refresh|sync|cups|detail|squads|scores|backfill|rate|train|predict> [source] [n]
 import { existsSync } from "node:fs";
 import { openDatabase } from "../src/lib/platform/db.ts";
 import { predictUpcoming } from "../src/lib/platform/model/predict.ts";
@@ -24,6 +24,9 @@ switch (command) {
     break;
   case "detail":
     process.exitCode = (await syncSource(db, "statsbomb", "detail", a ? Number(a) : undefined)) ? 0 : 1;
+    break;
+  case "cups":
+    process.exitCode = (await syncSource(db, "wikipedia", "cups")) ? 0 : 1;
     break;
   case "squads":
     process.exitCode = (await syncSource(db, "api-football", "squads")) ? 0 : 1;
@@ -64,7 +67,7 @@ switch (command) {
     { const r = predictUpcoming(db); console.log(`${r.considered} matches considered, ${r.added} new predictions saved`); }
     break;
   default:
-    console.error("Usage: node scripts/platform.ts <setup|refresh|sync|detail|squads|scores|backfill|rate|train|predict> [source] [n]");
+    console.error("Usage: node scripts/platform.ts <setup|refresh|sync|cups|detail|squads|scores|backfill|rate|train|predict> [source] [n]");
     process.exitCode = 1;
 }
 console.log(`done in ${((Date.now() - started) / 1000).toFixed(1)}s`);

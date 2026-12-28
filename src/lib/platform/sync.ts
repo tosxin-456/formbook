@@ -7,6 +7,7 @@ import { syncFootballDataUk } from "./sources/footballDataUk.ts";
 import { syncFootballDataOrg, syncFpl, syncOpenfootball, syncOpenLigaDb } from "./sources/schedules.ts";
 import { syncDetail, syncStatsBomb } from "./sources/statsbomb.ts";
 import { syncSquads } from "./sources/wikipedia.ts";
+import { syncWikipediaCups } from "./sources/wikipediaCups.ts";
 import { Run, Store } from "./store.ts";
 
 type Job = (store: Store, run: Run, job: string, arg?: number) => Promise<void>;
@@ -18,7 +19,7 @@ const ADAPTERS: Record<string, Job> = {
   fpl: syncFpl,
   openligadb: syncOpenLigaDb,
   statsbomb: (s, r, j, n) => (j === "detail" ? syncDetail(s, r, n) : syncStatsBomb(s, r, n)),
-  wikipedia: (s, r) => syncSquads(s, r),
+  wikipedia: (s, r, j) => (j === "cups" ? syncWikipediaCups(s, r) : syncSquads(s, r)),
   thesportsdb: (s, r) => syncBadges(s, r),
   "api-football": (s, r, j) => (j === "squads" ? syncApiSquads(s, r) : syncApiFootball(s, r)),
   "football-data-org": syncFootballDataOrg,
@@ -52,4 +53,5 @@ export async function syncSource(db: Db, sourceId: string, job = "latest", arg?:
 
 export async function syncAll(db: Db): Promise<void> {
   for (const id of DAILY) if (isReady(id)) await syncSource(db, id);
+  await syncSource(db, "wikipedia", "cups");
 }

@@ -116,8 +116,8 @@ export const SOURCES: SourceInfo[] = [
   {
     id: "wikipedia", name: "Wikipedia", website: "https://en.wikipedia.org/",
     category: "Current squads, shirt numbers, positions, photos", access: "open", terms: "Text is CC BY-SA 4.0 and must be credited. Each photo has its own free licence, shown on its Commons page.",
-    finding: "Read through the official API. Volunteers keep it, so a squad can be days or weeks behind. A club's squad is fetched when someone opens it and kept for a week.",
-    jobs: [{ id: "latest", label: "Sync squads", help: "Squads for every top flight. Takes about two hours the first time, because Wikipedia asks readers to go slowly." }],
+    finding: "Read through the official API. Volunteers keep it, so a squad can be days or weeks behind. A club's squad is fetched when someone opens it and kept for a week. Also gives this season's Champions, Europa and Conference League results until openfootball publishes them.",
+    jobs: [{ id: "latest", label: "Sync squads", help: "Squads for every top flight. Takes about two hours the first time, because Wikipedia asks readers to go slowly." }, { id: "cups", label: "European results", help: "Finished Champions, Europa and Conference League matches from this season." }],
   },
   {
     id: "thesportsdb", name: "TheSportsDB", website: "https://www.thesportsdb.com/",
@@ -201,6 +201,6 @@ export const SOURCES: SourceInfo[] = [
 
 /** Lower rank wins when two sources disagree. Stored in the database so it can be changed there. */
 export const DEFAULT_PRIORITY: Record<"result" | "kickoff", string[]> = {
-  result: ["football-data-uk", "api-football", "football-data-org", "fpl", "openligadb", "statsbomb", "openfootball", "engsoccerdata"],
-  kickoff: ["fpl", "api-football", "football-data-org", "football-data-uk", "openligadb", "the-odds-api", "openfootball", "statsbomb", "engsoccerdata"],
+  result: ["football-data-uk", "api-football", "football-data-org", "fpl", "openligadb", "statsbomb", "openfootball", "engsoccerdata", "wikipedia"],
+  kickoff: ["fpl", "api-football", "football-data-org", "football-data-uk", "openligadb", "the-odds-api", "openfootball", "statsbomb", "engsoccerdata", "wikipedia"],
 };

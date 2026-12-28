@@ -6,7 +6,7 @@ import type { Db } from "./db.ts";
 const RENAMED: [string, string, string][] = [
   ["Germany", "M'Gladbach", "M'gladbach"], ["Germany", "RW Essen", "Essen"], ["Germany", "Dusseldorf", "Fortuna Dusseldorf"], ["Germany", "FSV Frankfurt", "Frankfurt FSV"],
   ["Netherlands", "Sparta", "Sparta Rotterdam"], ["Netherlands", "Roda JC", "Roda"], ["Portugal", "Desp. Chaves", "Chaves"], ["Portugal", "Campomaior", "Campomaiorense"], ["Turkey", "Antalya", "Antalyaspor"],
-  ["Greece", "Levadiakos", "Levadeiakos"], ["Greece", "Veroia", "Veria"], ["Greece", "Proodeytiki", "Proodeftiki"], ["Greece", "Eth Asteras", "Ethnikos Asteras"], ["Greece", "Yiannina", "Giannina"], ["Greece", "Doxa", "Doxa Dramas"],
+  ["Greece", "Levadiakos", "Levadeiakos"], ["Greece", "Veroia", "Veria"], ["Greece", "Proodeytiki", "Proodeftiki"], ["Greece", "Eth Asteras", "Ethnikos Asteras"], ["Greece", "Yiannina", "Giannina"], ["Greece", "Doxa", "Doxa Dramas"], ["Greece", "OFI", "OFI Crete"],
   ["Spain", "Lerida", "Lleida"], ["Spain", "Leonesa", "Cultural Leonesa"], ["Spain", "Orense", "Ourense"], ["Spain", "Villareal", "Villarreal"], ["England", "Boston", "Boston Utd"], ["France", "Red Star 93", "Red Star"],
   ["Scotland", "Raith", "Raith Rvs"], ["Poland", "Ruch", "Ruch Chorzow"], ["Poland", "Gornik Z.", "Gornik Zabrze"], ["Russia", "T. Moscow", "Torpedo Moscow"], ["Sweden", "Osters", "Oster"], ["Norway", "Ham-Kam", "HamKam"],
   ["Romania", "Din. Bucuresti", "Dinamo Bucuresti"], ["Romania", "U Craiova", "U Craiova 1948"], ["China", "Shandong Luneng", "Shandong Taishan"], ["China", "Shanghai SIPG", "Shanghai Port"], ["China", "Guangzhou R&F", "Guangzhou City"], ["China", "Guangzhou Evergrande", "Guangzhou FC"],

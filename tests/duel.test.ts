@@ -7,6 +7,7 @@ import { eventRole } from "../src/lib/platform/sources/statsbomb.ts";
 import { isRegular, MEASURES, orderBy, standings, type Candidate } from "../src/lib/platform/best.ts";
 import { matchPlayer, splitPair, tally, type TeamHit } from "../src/lib/platform/duel.ts";
 import { expectedGoals, rateClubs, resultChances } from "../src/lib/platform/model/clubRatings.ts";
+import { parseMatchBoxes } from "../src/lib/platform/sources/wikipediaCups.ts";
 import { cupDate, parseCupText } from "../src/lib/platform/sources/europe.ts";
 import { grid, parseCareer, parsePlayer, parseSeason, parseSquad, plain } from "../src/lib/platform/sources/wikipedia.ts";
 import { pairByRole, pairByShirt, rolesFrom, type Role } from "../src/lib/platform/squadRoles.ts";
@@ -185,4 +186,13 @@ test("league place: points, then goal difference, and none where a league has se
   const g = (team: number, gf: number, ga: number, comp = "ESP1") => ({ team, comp, gf, ga }), t = standings([g(1, 2, 0), g(2, 0, 2), g(3, 3, 0), g(4, 1, 1), g(9, 1, 0, "USA")]);
   assert.deepEqual(t.get("3|ESP1"), { place: 1, points: 3, played: 1 });
   assert.deepEqual([t.get("1|ESP1")!.place, t.get("4|ESP1")!.place, t.get("2|ESP1")!.place, t.get("9|USA")!.place], [2, 3, 4, null]);
+});
+
+test("finished matches are read from a Wikipedia season page, and nothing else", () => {
+  const box = (score: string, more = "") => `{{#invoke:Football box|main\n|date = {{Start date|2026|12|9|df=y}}\n|time = 21:00&nbsp;{{small|(20:00 [[UTC+00:00|UTC+0]])}}\n|team1 = [[Arsenal F.C.|Arsenal]] {{fbaicon|ENG}}\n|score = ${score}\n|team2 = {{#invoke:flag|fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]\n|goals1 = *[[Martin Ødegaard|Ødegaard]] {{goal|13}}${more}\n}}\n`;
+  const [m, ...rest] = parseMatchBoxes(`==Matches==\n===Matchday 6===\n${box("2–4")}===Matchday 7===\n${box("v")}${box("")}`);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([m.home, m.homeCode, m.away, m.awayCode, m.hg, m.ag, m.date, m.time, m.round, m.ending], ["Arsenal", "ENG", "Real Madrid", "ESP", 2, 4, "2026-12-09", "21:00", "League phase", null]);
+  const [k] = parseMatchBoxes(`==Quarter-finals==\n${box("1−1", "\n|aet = yes\n|penaltyscore = 4–2")}`);
+  assert.deepEqual([k.round, k.ending], ["Quarter-final", "pens 4-2"]);
 });
