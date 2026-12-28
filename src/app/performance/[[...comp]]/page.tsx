@@ -1,5 +1,6 @@
+import { notFound } from "next/navigation";
 import { BrainCircuit, ChartLine, Gauge, Goal, Layers, ListChecks, Radio, ShieldCheck, Target, TrendingDown, Trophy } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { getBacktestRows, getHistory, getModelVersions, getPredictionCounts, getReport } from "@/lib/platform/queries";
 import { againstOriginal } from "@/lib/platform/original";
 import { Calibration } from "@/components/performance/Calibration";
@@ -9,15 +10,17 @@ import { SetupNotice } from "@/components/match/SetupNotice";
 import { fullDate, num, pct, signed, stamp } from "@/lib/format";
 
 export const metadata = { title: "Track record | Formbook" };
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const generateStaticParams = () => [{ comp: [] as string[] }, ...(getReport()?.competitions ?? []).map((c) => ({ comp: [c.id] }))];
 
 const GROUPS: Record<string, string> = { form: "Recent results", goals: "Goal averages", shots: "Shots", finishing: "Finishing and goalkeeping", venue: "Home and away record", corners: "Corners", schedule: "Rest and congestion", h2h: "Past meetings", context: "League level and stage of season" };
 const th = "px-4 py-2.5 font-semibold", td = "px-4 py-2", n = "text-right font-mono";
 
-export default async function PerformancePage({ searchParams }: { searchParams: Promise<{ comp?: string }> }) {
+export default async function PerformancePage({ params }: { params: Promise<{ comp?: string[] }> }) {
   const r = getReport();
   if (!r) return <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6"><h1 className="mb-6 font-display text-3xl font-bold">Track record</h1><SetupNotice what="results" /></main>;
-  const comp = r.competitions.find((c) => c.id === "ENG1") ? (await searchParams).comp ?? "ENG1" : r.competitions[0].id;
+  const asked = (await params).comp?.[0], comp = asked ?? (r.competitions.find((c) => c.id === "ENG1") ? "ENG1" : r.competitions[0].id);
+  if (!r.competitions.some((c) => c.id === comp)) notFound();
   const history = getHistory(), counts = getPredictionCounts()!, versions = getModelVersions(), old = againstOriginal(r.id), rows = getBacktestRows(comp, 40);
   const ens = r.models[0].test, base = r.models.find((m) => m.id === "base-rate")!.test;
   const right = history.filter((h) => h.p.indexOf(Math.max(...h.p)) === (h.result![0] > h.result![1] ? 0 : h.result![0] === h.result![1] ? 1 : 2)).length;
@@ -91,7 +94,7 @@ export default async function PerformancePage({ searchParams }: { searchParams: 
         <h2 className="flex items-center gap-3 font-display text-xl font-bold"><span className="icon-tile"><Trophy size={19} aria-hidden="true" /></span>By league</h2>
         <p className="mt-1 text-sm text-foreground-muted">Most predictable first, judged by the gain over simply knowing how often home sides win there. Choose a league to see its recent test predictions.</p>
         <div className="mt-4 max-h-96 overflow-auto"><table className="w-full min-w-[30rem] text-sm"><thead className="sticky top-0 bg-panel text-left text-xs text-foreground-muted"><tr><th className={th}>League</th><th className={`${th} text-right`}>Matches</th><th className={`${th} text-right`}>Results right</th><th className={`${th} text-right`}>Gain on averages</th></tr></thead>
-          <tbody>{r.competitions.map((c) => <tr key={c.id} className={`border-t border-panel-border ${c.id === comp ? "bg-accent-dim" : ""}`}><td className={td}><Link scroll={false} href={`/performance?comp=${c.id}#league`} className="font-semibold hover:underline">{c.name}</Link></td><td className={`${td} ${n}`}>{num(c.n)}</td><td className={`${td} ${n}`}>{pct(c.accuracy)}</td><td className={`${td} ${n}`}>{((1 - c.logLoss / c.baseLogLoss) * 100).toFixed(1)}%</td></tr>)}</tbody></table></div>
+          <tbody>{r.competitions.map((c) => <tr key={c.id} className={`border-t border-panel-border ${c.id === comp ? "bg-accent-dim" : ""}`}><td className={td}><Link scroll={false} href={`/performance/${c.id}#league`} className="font-semibold hover:underline">{c.name}</Link></td><td className={`${td} ${n}`}>{num(c.n)}</td><td className={`${td} ${n}`}>{pct(c.accuracy)}</td><td className={`${td} ${n}`}>{((1 - c.logLoss / c.baseLogLoss) * 100).toFixed(1)}%</td></tr>)}</tbody></table></div>
         <h3 id="league" className="mt-6 scroll-mt-20 font-semibold">{r.competitions.find((c) => c.id === comp)?.name}: latest test predictions</h3>
         <ul className="mt-2 max-h-80 divide-y divide-panel-border overflow-auto text-sm">{rows.map((h) => { const y = h.result[0] > h.result[1] ? 0 : h.result[0] === h.result[1] ? 1 : 2, ok = h.p.indexOf(Math.max(...h.p)) === y; return <li key={h.id} className="grid grid-cols-[1fr_auto] items-center gap-x-4 py-2 sm:grid-cols-[6rem_1fr_9rem_5rem]"><span className="text-xs text-foreground-muted">{fullDate(h.date)}</span><span>{h.home} <b className="font-mono">{h.result[0]}–{h.result[1]}</b> {h.away}</span><span className="font-mono text-xs">{h.p.map(pct).join(" / ")}</span><span className={`text-right text-xs font-semibold ${ok ? "text-accent" : "text-foreground-muted"}`}>{ok ? "Right" : "Wrong"}</span></li>; })}</ul>
       </section>

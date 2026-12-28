@@ -1,6 +1,6 @@
 import { ChartLine, Percent, Star, Trophy } from "lucide-react";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { predictPlayerNextFixture, getEngineData, getRecentForm, getPlayerGameweekHistory } from "@/lib/prediction/engine";
 import { PlayerPhoto } from "@/components/layout/Crest";
 import { FormStrip } from "@/components/predictions/FormStrip";
@@ -10,6 +10,11 @@ import { BarList } from "@/components/charts/BarList";
 import { ChartPanel } from "@/components/charts/ChartPanel";
 import { POSITION_COLORS } from "@/components/charts/theme";
 import { getPositionRanking } from "@/lib/prediction/insights";
+
+/** Kept, and read again from the Fantasy Premier League feed at most once a day. */
+export const dynamic = "force-static";
+export const revalidate = 86400;
+export const generateStaticParams = () => [] as { id: string }[];
 
 const BREAKDOWN_LABELS: Record<string, string> = {
   appearance: "Appearance",

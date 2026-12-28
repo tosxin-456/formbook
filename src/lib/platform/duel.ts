@@ -30,6 +30,13 @@ export function getMeetings(a: number, b: number): ResultRow[] {
   return all<R>(`${RESULT} WHERE f.status = 'finished' AND ((f.home_id IN (${x}) AND f.away_id IN (${y})) OR (f.home_id IN (${y}) AND f.away_id IN (${x}))) ORDER BY f.date DESC`).map(toResult);
 }
 
+/** Finished meetings with every other club, by its current id. */
+export const meetingCounts = (id: number): Record<number, number> => untilNextImport("meeting counts", () => {
+  const out = new Map<number, Record<number, number>>(), add = (a: number, b: number, n: number) => { const r = out.get(a) ?? {}; r[b] = (r[b] ?? 0) + n; out.set(a, r); };
+  for (const r of all<{ h: number; a: number; n: number }>("SELECT home_id AS h, away_id AS a, count(*) AS n FROM fixtures WHERE status = 'finished' GROUP BY 1, 2")) { const h = currentId(r.h), a = currentId(r.a); add(h, a, r.n); add(a, h, r.n); }
+  return out;
+}).get(id) ?? {};
+
 export interface ResultFilter { q?: string; country?: string; comp?: string; season?: string; date?: string; page?: number }
 export interface ResultPage { rows: ResultRow[]; total: number; page: number; size: number; pair: [TeamHit, TeamHit] | null; teams: TeamHit[]; near: { before: string | null; after: string | null } | null }
 const SIZE = 40;
@@ -171,6 +178,7 @@ export function getDuel(a: number, b: number): Duel | null {
 }
 
 // ---------- squads ----------
+export const hasSquad = (id: number): boolean => !!one("SELECT 1 FROM squads WHERE team_id = ?", id);
 
 export interface Member {
   shirt: number | null; name: string; line: Line | null; roles: Role[]; nation: string | null; age: number | null; since: number | null;

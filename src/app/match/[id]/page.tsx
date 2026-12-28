@@ -1,8 +1,9 @@
 import { BookOpen, BrainCircuit, ChartNoAxesColumn, Coins, Goal, Grid3x3, History, House, Layers, Lightbulb, ListOrdered, MapPin, Plane, Scale, Stethoscope, Swords, Timer, type LucideIcon } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
+import { versusHref } from "@/lib/paths";
 import { notFound } from "next/navigation";
-import { getMatch, getReport, type Absence, type MatchView } from "@/lib/platform/queries";
+import { getMatch, getReport, type Absence, type MatchView, getUpcoming } from "@/lib/platform/queries";
 import type { FeatureGroup } from "@/lib/platform/model/features";
 import { Crest, Flag, PlayerPhoto } from "@/components/layout/Crest";
 import { SignalTag } from "@/components/match/CouponRow";
@@ -14,7 +15,9 @@ import { OddsPanel } from "@/components/match/OddsPanel";
 import { ScoreLab } from "@/components/match/ScoreLab";
 import { confidenceWord, fullDate, longDay, num, pct, stamp, time } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+/** Matches to come are ready-made. A past one is kept once someone has opened it. */
+export const generateStaticParams = () => (getUpcoming() ?? []).map((m) => ({ id: String(m.id) }));
 type Props = { params: Promise<{ id: string }> };
 
 const idOf = async (params: Props["params"]) => Number((await params).id) || 0;
@@ -109,7 +112,7 @@ export default async function MatchPage({ params }: Props) {
             ))}
           </div>
           <p className="mt-4 max-w-prose text-sm text-foreground/90">{fav} is the likeliest result, but it fails to happen about {Math.round((1 - m.p[best]) * 10)} times in 10. {word} data confidence ({m.confidence} out of 100) reflects how much the models had to work with, not how sure the result is.</p>
-          <Link href={`/versus?home=${m.home.id}&away=${m.away.id}`} className="btn mt-4 border-flood bg-flood text-ink"><Swords size={17} aria-hidden="true" />Player by player, and every meeting</Link>
+          <Link href={versusHref(m.home.id, m.away.id)} className="btn mt-4 border-flood bg-flood text-ink"><Swords size={17} aria-hidden="true" />Player by player, and every meeting</Link>
           {m.signals.length > 0 && <ul className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">{m.signals.map((s) => <li key={s}><SignalTag signal={s} /></li>)}</ul>}
         </div>
       </section>

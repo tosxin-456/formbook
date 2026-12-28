@@ -1,8 +1,9 @@
 "use client";
 
 import { CalendarDays, Goal, Percent, Search, SearchX, Swords, Target, X } from "lucide-react";
-import Link from "next/link";
-import { useMemo, useState } from "react";
+import Link from "@/components/layout/Link";
+import { useAddress } from "@/components/layout/useAddress";
+import { Suspense, useMemo, useState } from "react";
 import type { MatchCard, Signal } from "@/lib/platform/queries";
 import { Flag } from "@/components/layout/Crest";
 import { day, longDay } from "@/lib/format";
@@ -16,7 +17,9 @@ function SignalIcon({ s }: { s: Signal }) { const { icon: Icon } = SIGNALS[s]; r
 export interface FinderStart { date?: string; country?: string; comp?: string; q?: string; signal?: string }
 
 /** Filters live in the address bar, so a view can be bookmarked or shared. */
-export function MatchFinder({ matches, start, scanner = false }: { matches: MatchCard[]; start: FinderStart; scanner?: boolean }) {
+interface Props { matches: MatchCard[]; start: FinderStart; scanner?: boolean }
+function MatchFinderBody({ matches, start: given, scanner = false }: Props) {
+  const start = given.signal && !(given.signal in SIGNALS) ? { ...given, signal: undefined } : given;
   const [f, setF] = useState<FinderStart>({ ...start, signal: scanner ? start.signal ?? "home" : undefined });
   const [lens, setLens] = useState<Lens>(scanner && ["over", "under", "btts"].includes(start.signal ?? "") ? "goals" : "result");
   const [shown, setShown] = useState(PAGE);
@@ -129,4 +132,13 @@ export function MatchFinder({ matches, start, scanner = false }: { matches: Matc
       )}
     </div>
   );
+}
+
+/** The ready-made page can't know what's after the question mark, so the browser reads it. */
+export function MatchFinder(props: Omit<Props, "start">) {
+  return <Suspense fallback={<MatchFinderBody {...props} start={{}} />}><MatchFinderFromAddress {...props} /></Suspense>;
+}
+function MatchFinderFromAddress(props: Omit<Props, "start">) {
+  const start = useAddress();
+  return <MatchFinderBody key={start ? "asked" : "plain"} {...props} start={start ?? {}} />;
 }

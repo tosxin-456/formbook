@@ -1,6 +1,6 @@
 import { CalendarDays, ChartLine, ChevronRight, Crosshair, Goal, History, Radar, Shield, Shirt, Star, Swords, Trophy, UserSearch } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { getReport, getUpcoming } from "@/lib/platform/queries";
 import { matchUps } from "@/lib/platform/players";
 import { DuelSearch } from "@/components/match/DuelSearch";
@@ -20,7 +20,9 @@ import { ChartPanel } from "@/components/charts/ChartPanel";
 import { ScatterChart } from "@/components/charts/ScatterChart";
 import { POSITION_COLORS, POSITION_ORDER } from "@/components/charts/theme";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+/** Drops matches that have started. */
+export const revalidate = 86400;
 
 /** Biggest leagues first within the next few days, so the front page isn't all lower divisions. */
 const HEADLINE = ["ENG1", "ESP1", "ITA1", "GER1", "FRA1", "POR1", "NED1", "ENG2", "SCO1", "BEL1"];
@@ -68,7 +70,7 @@ export default async function Home() {
       <section aria-label="Search any two teams" className="mx-auto max-w-3xl px-4 pb-8 sm:px-6"><DuelSearch /></section>
 
       <nav aria-label="Start here" className="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-4 sm:px-6 md:grid-cols-3">
-        {([["/fixtures", CalendarDays, "Matches", `${num(upcoming?.length ?? 0)} predicted`], ["/versus", Shield, "Team v team", "Head to head"], ["/players/compare", Swords, "Compare players", "Across leagues"], ["/players/best", Trophy, "Top by position", "Every top flight"], ["/fixtures?when=past", History, "Past matches", "Pick any date"], ["/scanner", Radar, "Scanner", "Find strong calls"], ["/players", UserSearch, "Find a player", "Expected points"], ["/team-of-the-week", Shirt, "Team of the week", "Best eleven"], ["/shots", Crosshair, "Shot maps", "Every shot"]] as const).map(([href, Icon, title, text]) => (
+        {([["/fixtures", CalendarDays, "Matches", `${num(upcoming?.length ?? 0)} predicted`], ["/versus", Shield, "Team v team", "Head to head"], ["/players/compare", Swords, "Compare players", "Across leagues"], ["/players/best", Trophy, "Top by position", "Every top flight"], ["/fixtures/past", History, "Past matches", "Pick any date"], ["/scanner", Radar, "Scanner", "Find strong calls"], ["/players", UserSearch, "Find a player", "Expected points"], ["/team-of-the-week", Shirt, "Team of the week", "Best eleven"], ["/shots", Crosshair, "Shot maps", "Every shot"]] as const).map(([href, Icon, title, text]) => (
           <Link key={href} href={href} className="panel flex flex-col gap-3 p-4 transition-colors hover:border-accent hover:bg-panel-hover"><span className="icon-tile"><Icon size={20} aria-hidden="true" /></span><span><span className="block font-display text-lg font-bold">{title}</span><span className="block text-sm text-foreground-muted">{text}</span></span></Link>
         ))}
       </nav>

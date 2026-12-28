@@ -1,6 +1,7 @@
+import { rankHref } from "@/lib/paths";
 import { ArrowLeft, CircleCheck, CircleX, Link2, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { SyncButton, SyncStatus } from "@/components/data/SyncPanel";
 import { SetupNotice } from "@/components/match/SetupNotice";
 import { num, pct, stamp } from "@/lib/format";
@@ -8,7 +9,7 @@ import { getDb } from "@/lib/platform/db";
 import { getLinks, getPlayerSources, getPoolCoverage, notConnected, type PlayerSource } from "@/lib/platform/scoring/coverage";
 
 export const metadata: Metadata = { title: "Player data coverage | Formbook" };
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 const STATE: Record<PlayerSource["state"], string> = { connected: "Connected", partial: "Partly synced", failed: "Last sync failed", running: "Syncing now", never: "Never synced", "needs-key": "Not connected, needs a key", "not-used": "Not used" };
 
 export default function PlayerDataPage() {
@@ -19,12 +20,12 @@ export default function PlayerDataPage() {
       <Link href="/data" className="link inline-flex min-h-11 items-center gap-2 text-sm"><ArrowLeft size={16} aria-hidden="true" />Data centre</Link>
       <h1 className="mt-1 font-display text-3xl sm:text-4xl">Player data coverage</h1>
       <p className="mt-2 max-w-prose text-foreground-muted">What we hold on players, what&apos;s missing, and what each source lets you do with it. The numbers are counted from the database.</p>
-      <div className="mt-4"><SyncStatus needsToken={!!process.env.ADMIN_TOKEN} /><SyncButton command="scores" label="Match players and score again" /></div>
+      <div className="mt-4"><SyncStatus needsToken={!!process.env.ADMIN_TOKEN} hosted={!!process.env.VERCEL} /><SyncButton command="scores" label="Match players and score again" /></div>
 
       <h2 className="mt-9 font-display text-2xl">Can each position be scored?</h2>
       <p className="mt-1 max-w-prose text-sm text-foreground-muted">How much of each position&apos;s score can be measured. Below 70% there&apos;s no score.</p>
       <div className="panel mt-3 overflow-x-auto"><table className="w-full min-w-[46rem] text-sm"><thead><tr className="text-left text-xs text-foreground-muted"><th className="px-4 py-3 font-normal">Competition</th><th className="font-normal">Players</th><th className="font-normal">Ages known</th>{pools[0]?.byModel.map((m) => <th key={m.id} className="pr-3 text-right font-normal" title={m.name}>{m.id === "DM" ? "CDM" : m.id === "AM" ? "CAM" : m.id}</th>)}</tr></thead>
-        <tbody>{pools.map((p) => <tr key={p.id} className="border-t border-panel-border"><th className="px-4 py-2.5 text-left font-semibold"><Link className="hover:underline" href={`/players/rankings?in=${encodeURIComponent(p.id)}`}>{p.label}</Link></th><td>{num(p.players)}</td><td>{p.entries ? pct(p.ages / p.entries) : "None"}</td>{p.byModel.map((m) => <td key={m.id} className={`pr-3 text-right ${m.coverage != null && m.coverage < 0.7 ? "text-foreground-muted" : "font-semibold"}`}>{m.coverage == null ? "None" : m.n < 15 ? `${pct(m.coverage)}, few` : pct(m.coverage)}</td>)}</tr>)}</tbody></table></div>
+        <tbody>{pools.map((p) => <tr key={p.id} className="border-t border-panel-border"><th className="px-4 py-2.5 text-left font-semibold"><Link className="hover:underline" href={rankHref({ in: p.id })}>{p.label}</Link></th><td>{num(p.players)}</td><td>{p.entries ? pct(p.ages / p.entries) : "None"}</td>{p.byModel.map((m) => <td key={m.id} className={`pr-3 text-right ${m.coverage != null && m.coverage < 0.7 ? "text-foreground-muted" : "font-semibold"}`}>{m.coverage == null ? "None" : m.n < 15 ? `${pct(m.coverage)}, few` : pct(m.coverage)}</td>)}</tr>)}</tbody></table></div>
       <p className="mt-2 text-xs text-foreground-muted">&quot;Few&quot; means under 15 players qualify, so they&apos;re listed but not scored.</p>
 
       <h2 className="mt-10 font-display text-2xl">Sources</h2>

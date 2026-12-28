@@ -3,10 +3,20 @@
 import { Search, Swords } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import type { TeamHit } from "@/lib/platform/duel";
+import { versusHref } from "@/lib/paths";
+import { answerTeams, type TeamEntry, type TeamHit } from "@/lib/platform/teamMatch";
 import { Crest } from "@/components/layout/Crest";
 
 interface Answer { teams: TeamHit[]; pairs: { home: TeamHit; away: TeamHit; meetings: number | null }[] }
+
+let clubs: Promise<TeamEntry[]> | null = null;
+const get = async <T,>(url: string): Promise<T> => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json() as Promise<T>; };
+/** The club list is fetched once, then every search happens here. */
+async function answer(q: string): Promise<Answer> {
+  clubs ??= get<TeamEntry[]>("/api/teams").catch((e) => { clubs = null; throw e; });
+  const { teams, pairs } = answerTeams(await clubs, q), met = new Map(await Promise.all([...new Set(pairs.map((p) => p.home.id))].map(async (id) => [id, await get<Record<number, number>>(`/api/teams/${id}/met`).catch(() => null)] as const)));
+  return { teams, pairs: pairs.map((p) => { const m = met.get(p.home.id); return { ...p, meetings: m ? m[p.away.id] ?? 0 : null }; }) };
+}
 
 /** One box for any two teams. Type both, or pick the first and it asks for the second. */
 export function DuelSearch({ start = "", autoFocus = false }: { start?: string; autoFocus?: boolean }) {
@@ -16,16 +26,16 @@ export function DuelSearch({ start = "", autoFocus = false }: { start?: string; 
   useEffect(() => {
     if (text.length < 2) return;
     const stop = new AbortController(), wait = setTimeout(async () => {
-      try { const r = await fetch(`/api/teams?q=${encodeURIComponent(text)}`, { signal: stop.signal }); if (!r.ok) throw new Error(); setFound({ q: text, a: await r.json() }); setAt(0); setFailed(false); }
+      try { const a = await answer(text); if (stop.signal.aborted) return; setFound({ q: text, a }); setAt(0); setFailed(false); }
       catch { if (!stop.signal.aborted) setFailed(true); }
     }, 160);
     return () => { clearTimeout(wait); stop.abort(); };
   }, [text]);
   const options = fresh ? [...fresh.pairs.map((p) => ({ kind: "pair" as const, key: `${p.home.id}-${p.away.id}`, ...p })), ...fresh.teams.map((t) => ({ kind: "team" as const, key: String(t.id), team: t }))] : [];
   const choose = (o: (typeof options)[number] | undefined) => {
-    // Enter pressed before the suggestions came back: let the page work out who was meant.
-    if (!o) { if (text.length >= 2) { setOpen(false); router.push(`/versus?q=${encodeURIComponent(text)}`); } return; }
-    if (o.kind === "pair") { setOpen(false); router.push(`/versus?home=${o.home.id}&away=${o.away.id}`); return; }
+    // Enter pressed before the suggestions came back: work out who was meant, then go.
+    if (!o) { if (text.length >= 2) answer(text).then(({ pairs: [p] }) => { if (p) { setOpen(false); router.push(versusHref(p.home.id, p.away.id)); } }).catch(() => setFailed(true)); return; }
+    if (o.kind === "pair") { setOpen(false); router.push(versusHref(o.home.id, o.away.id)); return; }
     setQ(`${o.team.name} v `); box.current?.focus();
   };
   const show = open && text.length >= 2;

@@ -1,5 +1,5 @@
 import { BookOpen, BrainCircuit, CircleOff, EyeOff, Globe, Goal, History, Hourglass } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { getReport } from "@/lib/platform/queries";
 import { SOURCES } from "@/lib/platform/registry";
 import { ChartPanel } from "@/components/charts/ChartPanel";
@@ -8,7 +8,7 @@ import { TrendChart } from "@/components/charts/TrendChart";
 import { AWAY_COLOR, HOME_COLOR } from "@/components/charts/theme";
 import { getSeasonSummaries } from "@/lib/prediction/insights";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 export const metadata = { title: "Data & sources | Formbook" };
 
 export default function SourcesPage() {

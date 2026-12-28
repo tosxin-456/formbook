@@ -1,5 +1,5 @@
 import { Coins, Sparkles, Star, Swords } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { PlayerSearchBox } from "@/components/players/PlayerSearchBox";
 import { BarList } from "@/components/charts/BarList";
 import { ChartLegend } from "@/components/charts/ChartLegend";
@@ -7,6 +7,10 @@ import { ChartPanel } from "@/components/charts/ChartPanel";
 import { POSITION_COLORS, POSITION_ORDER } from "@/components/charts/theme";
 import { getTopPredictedPlayers } from "@/lib/prediction/insights";
 import type { TotwPlayer } from "@/lib/prediction/totw";
+
+/** Kept, and read again from the Fantasy Premier League feed at most once a day. */
+export const dynamic = "force-static";
+export const revalidate = 86400;
 
 export const metadata = { title: "Player search | Formbook" };
 

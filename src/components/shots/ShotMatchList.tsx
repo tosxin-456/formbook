@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { useMemo, useState } from "react";
 import type { EventMatch } from "@/lib/platform/queries";
 import { fullDate, num } from "@/lib/format";

@@ -4,6 +4,8 @@ import { ROLE_NAMES, type Role } from "../squadRoles.ts";
 import { fold } from "../normalise.ts";
 import { all, one, untilNextImport } from "../queries.ts";
 import { EVERY, getEntries, getPools } from "./data.ts";
+import { matchPlayers, type Findable, type PlayerFile } from "./match.ts";
+import { bestHref } from "../../paths.ts";
 import { MODELS, show, STAT, type Model } from "./metrics.ts";
 
 export interface FoundLine { key: string; model: Model; job: string; where: string; pool: string; score: number | null; rank: number; of: number; by: string; value: string; minutes: number }
@@ -43,17 +45,19 @@ const index = () => untilNextImport("player finder", () => {
   }
   for (const p of listPlaces()) {
     const num = /^fpl-(\d+)$/.exec(p.key)?.[1] ?? /^(\d+)~/.exec(p.key)?.[1], f = out.get(listKey.get(num ? `#${num}` : p.key) ?? "");
-    f?.places.push({ href: `/players/best?in=${encodeURIComponent(p.scope)}&position=${p.spot}&find=${encodeURIComponent(p.key)}#found`, label: p.label, job: ROLE_NAMES[p.spot as Role] ?? SPOTS.find((s) => s.id === p.spot)!.name, overall: !(p.spot in ROLE_NAMES), scope: p.scope, rank: p.rank, of: p.of, value: showStat(p.by, p.value), by: STATS[p.by].short });
+    f?.places.push({ href: `${bestHref(p.scope, p.spot, null, p.key)}#found`, label: p.label, job: ROLE_NAMES[p.spot as Role] ?? SPOTS.find((s) => s.id === p.spot)!.name, overall: !(p.spot in ROLE_NAMES), scope: p.scope, rank: p.rank, of: p.of, value: showStat(p.by, p.value), by: STATS[p.by].short });
   }
   for (const [id, f] of out) f.words = [...names.get(id)!].join(" | ");
   return [...out.values()];
 });
 
-/** Every word typed must start a word of the name. Exact names first, then those with the most on record. */
-export function findPlayers(q: string, limit = 12): { players: Found[]; total: number; held: number } {
-  const want = fold(q).split(" ").filter(Boolean), people = index();
-  if (!want.length || !one("SELECT 1 FROM players LIMIT 1")) return { players: [], total: 0, held: people.length };
-  const whole = want.join(" "), hits = people.filter((p) => { const w = p.words.split(/[ |]+/); return want.every((x) => w.some((y) => y.startsWith(x))); });
-  const grade = (p: Found & { words: string }) => (p.words.split(" | ").includes(whole) ? 1000 : 0) + (p.words.split(/[ |]+/).includes(whole) ? 100 : 0) + (p.club && p.id.startsWith("wiki:") ? 20 : 0) + Math.min(50, 5 * p.lines.length + p.lines.reduce((s, l) => s + l.minutes, 0) / 200);
-  return { players: hits.sort((a, b) => grade(b) - grade(a) || a.name.localeCompare(b.name)).slice(0, limit).map(({ words, ...p }) => { void words; return p; }), total: hits.length, held: people.length };
-}
+export const findPlayers = (q: string, limit = 12) => { const people = index(); return { ...matchPlayers(people, q, limit), held: people.length }; };
+
+/** The search files the browser reads, by the first two letters of any part of a name. */
+const files = () => untilNextImport("player files", () => {
+  const out = new Map<string, Findable[]>();
+  if (one("SELECT 1 FROM players LIMIT 1")) for (const p of index()) for (const k of new Set(p.words.split(/[ |]+/).filter((w) => w.length > 1).map((w) => w.slice(0, 2)))) out.set(k, [...(out.get(k) ?? []), p]);
+  return out;
+});
+export const playerFileNames = () => [...files().keys()];
+export const playerFile = (letters: string): PlayerFile => ({ held: index().length, people: files().get(letters) ?? [] });

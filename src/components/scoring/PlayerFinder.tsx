@@ -1,8 +1,11 @@
 "use client";
 
 import { LoaderCircle, Search } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import Link from "@/components/layout/Link";
+import { useAddress } from "@/components/layout/useAddress";
+import { Suspense, useEffect, useState } from "react";
+import { reportHref } from "@/lib/paths";
+import { fileFor, matchPlayers, type PlayerFile } from "@/lib/platform/scoring/match";
 import { Crest, PlayerPhoto } from "@/components/layout/Crest";
 import type { Found } from "@/lib/platform/scoring/find";
 import { num, ordinal } from "@/lib/format";
@@ -30,12 +33,32 @@ function More({ n, children }: { n: number; children: React.ReactNode }) {
   return <details className="mt-1"><summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold">{n} more {n === 1 ? "list" : "lists"}</summary><ul className="divide-y divide-panel-border border-t border-panel-border">{children}</ul></details>;
 }
 
-export function PlayerFinder({ start = "", lists = false }: { start?: string; lists?: boolean }) {
+const files = new Map<string, Promise<PlayerFile>>();
+/** Names are stored in small files by their first two letters, so a search costs the server nothing. */
+function load(letters: string): Promise<PlayerFile> {
+  const have = files.get(letters);
+  if (have) return have;
+  // No file means no name starts that way.
+  const file = fetch(`/api/players/names/${letters}`).then((r) => { if (r.status === 404) return { held: 0, people: [] }; if (!r.ok) throw new Error(); return r.json() as Promise<PlayerFile>; });
+  file.catch(() => files.delete(letters));
+  files.set(letters, file);
+  return file;
+}
+
+/** A link can carry a name to look up. The ready-made page can't know it, so the browser reads it. */
+export function PlayerFinder({ lists }: { lists?: boolean }) {
+  return <Suspense fallback={<Finder lists={lists} />}><FromAddress lists={lists} /></Suspense>;
+}
+function FromAddress({ lists }: { lists?: boolean }) {
+  const name = useAddress()?.player ?? "";
+  return <Finder key={name} start={name} lists={lists} />;
+}
+function Finder({ start = "", lists = false }: { start?: string; lists?: boolean }) {
   const [q, setQ] = useState(start), [got, setGot] = useState<Answer | null>(null), want = q.trim(), on = want.length >= 2, busy = on && got?.q !== want;
   useEffect(() => {
     if (want.length < 2) return;
     const stop = new AbortController(), timer = setTimeout(async () => {
-      try { const r = await fetch(`/api/players/find?q=${encodeURIComponent(want)}`, { signal: stop.signal }); if (!r.ok) throw new Error(); setGot({ q: want, ...(await r.json()) }); }
+      try { const file = fileFor(want), { held, people } = file ? await load(file) : { held: 0, people: [] }; if (!stop.signal.aborted) setGot({ q: want, ...matchPlayers(people, want), held }); }
       catch { if (!stop.signal.aborted) setGot({ q: want, players: [], total: 0, held: 0, failed: true }); }
     }, 220);
     return () => { clearTimeout(timer); stop.abort(); };
@@ -56,12 +79,12 @@ export function PlayerFinder({ start = "", lists = false }: { start?: string; li
                 <div className="min-w-0"><p className="break-words text-lg font-semibold">{p.name}</p><p className="text-sm">{p.position}</p><p className="text-xs text-foreground-muted">{[p.club && (p.club.old && p.club.name !== p.nation ? `Last recorded at ${p.club.name}` : p.club.name), p.nation !== p.club?.name && p.nation, p.born && `aged ${ageNow(p.born)}`].filter(Boolean).join(", ")}</p></div>
               </div>
               {p.record && <p className="mt-3 text-sm">{p.record}.</p>}
-              {lists ? <Places p={p} /> : p.lines.length > 0 ? <><Main href={`/players/report/${encodeURIComponent(p.lines[0].key)}?as=${p.lines[0].model}`} rank={p.lines[0].rank} of={p.lines[0].of} group={`${p.lines[0].job.toLowerCase()}s`} value={p.lines[0].value} by={p.lines[0].score == null ? p.lines[0].by.toLowerCase() : ""} where={p.lines[0].where} />{p.lines.length > 1 && <More n={p.lines.length - 1}>{p.lines.slice(1).map((l) => (
-                <li key={l.where + l.model}><Link href={`/players/report/${encodeURIComponent(l.key)}?as=${l.model}`} className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm hover:underline"><span><b>{ordinal(l.rank)} of {l.of}</b> {l.job.toLowerCase()}s<span className="block text-xs text-foreground-muted">{l.where}</span></span><span className="shrink-0 text-right font-semibold">{l.value}{l.score == null && <span className="block text-xs font-normal text-foreground-muted">{l.by.toLowerCase()}</span>}</span></Link></li>))}</More>}</>
+              {lists ? <Places p={p} /> : p.lines.length > 0 ? <><Main href={reportHref(p.lines[0].key, p.lines[0].model)} rank={p.lines[0].rank} of={p.lines[0].of} group={`${p.lines[0].job.toLowerCase()}s`} value={p.lines[0].value} by={p.lines[0].score == null ? p.lines[0].by.toLowerCase() : ""} where={p.lines[0].where} />{p.lines.length > 1 && <More n={p.lines.length - 1}>{p.lines.slice(1).map((l) => (
+                <li key={l.where + l.model}><Link href={reportHref(l.key, l.model)} className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm hover:underline"><span><b>{ordinal(l.rank)} of {l.of}</b> {l.job.toLowerCase()}s<span className="block text-xs text-foreground-muted">{l.where}</span></span><span className="shrink-0 text-right font-semibold">{l.value}{l.score == null && <span className="block text-xs font-normal text-foreground-muted">{l.by.toLowerCase()}</span>}</span></Link></li>))}</More>}</>
                 : <p className="mt-3 text-sm text-foreground-muted">Not ranked. No source we can use counts more than this for him, or he hasn&apos;t played enough.</p>}
             </li>))}</ul>
           <p className="mt-2 text-xs text-foreground-muted">{got.total > got.players.length ? `Showing ${got.players.length} of ${num(got.total)} matches. Add another name to narrow it down. ` : ""}Searched {num(got.held)} players.</p></>}
-        {on && got && !busy && !got.failed && !got.players.length && <p className="mt-3 text-sm">Nobody called &quot;{want}&quot; among the {num(got.held)} players we hold. Check the spelling, or try only the surname.</p>}
+        {on && got && !busy && !got.failed && !got.players.length && <p className="mt-3 text-sm">Nobody called &quot;{want}&quot; among the players we hold. Check the spelling, or try only the surname.</p>}
         {on && got?.failed && !busy && <p role="alert" className="mt-3 text-sm text-danger">The search didn&apos;t work. Try again.</p>}
       </div>
     </section>

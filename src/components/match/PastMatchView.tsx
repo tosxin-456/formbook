@@ -1,5 +1,6 @@
 import { BrainCircuit, ChartNoAxesColumn, History, MapPin, Swords, Users, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
+import { versusHref } from "@/lib/paths";
 import { getMeetings, type PastMatch } from "@/lib/platform/duel";
 import { Crest, Flag } from "@/components/layout/Crest";
 import { endingText, fullDate, pct } from "@/lib/format";
@@ -18,13 +19,13 @@ export function PastMatchView({ m }: { m: PastMatch }) {
     <main>
       <section className="border-b border-panel-border bg-gradient-to-b from-[#23287a]/70 to-background">
         <div className="mx-auto max-w-4xl px-4 pb-8 pt-6 sm:px-6">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground-muted"><Link href={`/fixtures?when=past&comp=${m.comp}&season=${m.season}`} className="flex items-center gap-2 hover:underline"><Flag country={m.country} />{m.compName} {m.season}</Link>{m.round && <span>{m.round}</span>}<span>{fullDate(m.date)}</span>{m.venue && <span className="flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{m.venue}</span>}</p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground-muted"><Link href={`/fixtures/past?comp=${m.comp}&season=${m.season}`} className="flex items-center gap-2 hover:underline"><Flag country={m.country} />{m.compName} {m.season}</Link>{m.round && <span>{m.round}</span>}<span>{fullDate(m.date)}</span>{m.venue && <span className="flex items-center gap-1"><MapPin size={14} aria-hidden="true" />{m.venue}</span>}</p>
           <h1 className="mt-7 grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-8">
             {[m.home, m.away].map((t, i) => <span key={t.id} className={`flex min-w-0 flex-col items-center gap-3 text-center ${i ? "order-3" : "order-1"}`}><Crest name={t.name} src={t.crest} size={84} /><span className="font-display text-lg leading-tight sm:text-3xl">{t.name}</span></span>)}
             <span className="order-2 whitespace-nowrap font-display text-4xl text-flood sm:text-5xl">{m.hg}–{m.ag}</span>
           </h1>
           <p className="mt-4 text-center text-sm text-foreground-muted">Full time{m.hthg != null && `, ${m.hthg}–${m.htag} at half time`}{end && `. ${end[0].toUpperCase()}${end.slice(1)}`}</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={`/versus?home=${m.home.id}&away=${m.away.id}`} className="btn border-flood bg-flood text-ink"><Swords size={17} aria-hidden="true" />Compare these clubs now</Link>{m.hasShots && <Link href={`/shots/${m.id}`} className="btn">See every shot</Link>}</div>
+          <div className="mt-5 flex flex-wrap justify-center gap-2"><Link href={versusHref(m.home.id, m.away.id)} className="btn border-flood bg-flood text-ink"><Swords size={17} aria-hidden="true" />Compare these clubs now</Link>{m.hasShots && <Link href={`/shots/${m.id}`} className="btn">See every shot</Link>}</div>
         </div>
       </section>
       <div className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">

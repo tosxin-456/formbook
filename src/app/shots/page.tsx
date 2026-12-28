@@ -4,7 +4,7 @@ import { ShotMatchList } from "@/components/shots/ShotMatchList";
 import { SetupNotice } from "@/components/match/SetupNotice";
 
 export const metadata = { title: "Shot maps | Formbook" };
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export default function ShotsPage() {
   const matches = getEventMatches();

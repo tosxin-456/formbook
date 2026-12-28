@@ -10,6 +10,11 @@ import { ScoreMatrix } from "@/components/predictions/ScoreMatrix";
 import { FormStrip } from "@/components/predictions/FormStrip";
 import { OutcomeMarket, matchOutcomeRows, totalGoalsRows } from "@/components/predictions/OutcomeMarket";
 
+/** Kept, and read again from the Fantasy Premier League feed at most once a day. */
+export const dynamic = "force-static";
+export const revalidate = 86400;
+export const generateStaticParams = () => [] as { id: string }[];
+
 export default async function FixtureDetailPage({
   params,
 }: {

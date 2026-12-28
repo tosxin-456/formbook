@@ -22,7 +22,11 @@ export function SyncButton({ command, source, label, help, solid }: { command: "
   return <span className="inline-flex flex-col gap-1"><button type="button" className={`btn ${solid ? "btn-solid" : ""}`} onClick={run} disabled={busy} title={help}>{label}</button>{error && <span role="alert" className="max-w-60 text-xs text-danger">{error}</span>}</span>;
 }
 
-export function SyncStatus({ needsToken }: { needsToken: boolean }) {
+/** Imports can't run on the public site, so there it asks the server nothing. */
+export function SyncStatus({ needsToken, hosted }: { needsToken: boolean; hosted: boolean }) {
+  return hosted ? <p className="text-sm text-foreground-muted">This is a copy of the data. Imports run on the computer that holds the original.</p> : <LiveStatus needsToken={needsToken} />;
+}
+function LiveStatus({ needsToken }: { needsToken: boolean }) {
   const [s, setS] = useState<Status | null>(null), [token, setToken] = useState(""), router = useRouter(), [, refresh] = useTransition();
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined, was = false, gone = false;

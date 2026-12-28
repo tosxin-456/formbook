@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { NEGATIVE_COLOR } from "./theme";
 
 export interface BarRow {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { AWAY_COLOR, HOME_COLOR } from "./theme";
 import { ChartLegend } from "./ChartLegend";
 

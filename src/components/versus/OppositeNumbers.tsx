@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeftRight, Hash, LayoutGrid, Repeat, RotateCcw, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { useState } from "react";
 import type { Member } from "@/lib/platform/duel";
 import { pairByRole, pairByShirt, ROLE_NAMES, STARTERS, swapInto, type Role } from "@/lib/platform/squadRoles";

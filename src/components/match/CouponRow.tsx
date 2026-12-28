@@ -1,5 +1,5 @@
 import { CircleHelp, Flame, Goal, House, Plane, Scale, Snowflake, Swords, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import type { MatchCard, Signal } from "@/lib/platform/queries";
 import { Crest } from "@/components/layout/Crest";
 import { confidenceWord, day, pct, time } from "@/lib/format";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import type { ResultRow as Result } from "@/lib/platform/duel";
 import { Crest } from "@/components/layout/Crest";
 import { endingText, fullDate } from "@/lib/format";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { Search } from "lucide-react";
 import { PlayerPhoto } from "@/components/layout/Crest";
 

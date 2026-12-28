@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import type { FixturePrediction } from "@/lib/prediction/engine";
 import { OutcomeBar } from "./ProbabilityBar";
 

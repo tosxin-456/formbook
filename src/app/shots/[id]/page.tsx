@@ -1,11 +1,13 @@
 import { ChartNoAxesColumn, Users } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { notFound } from "next/navigation";
 import { getEventMatch, type EventStats } from "@/lib/platform/queries";
 import { ShotMap } from "@/components/shots/ShotMap";
 import { fullDate, num, pct } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+/** Kept once someone has opened it. */
+export const generateStaticParams = () => [] as { id: string }[];
 type Props = { params: Promise<{ id: string }> };
 const load = async (p: Props["params"]) => getEventMatch(Number((await p).id) || 0);
 

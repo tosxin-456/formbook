@@ -1,7 +1,7 @@
 "use client";
 
 import { Scale, TriangleAlert } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { useEffect, useState } from "react";
 import { Badge, TONES } from "@/components/players/CompareCharts";
 import type { ScoreComparison } from "@/lib/platform/scoring/compare";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { backtestSeason, getBacktestSeasons } from "@/lib/prediction/backtest";
 import { TrendChart } from "@/components/charts/TrendChart";
 import { AWAY_COLOR, HOME_COLOR } from "@/components/charts/theme";

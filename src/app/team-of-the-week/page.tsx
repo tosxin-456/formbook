@@ -1,11 +1,15 @@
 import { ChartPie, LayoutGrid, Star } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { getTeamOfTheWeek } from "@/lib/prediction/totw";
 import { PitchView } from "@/components/totw/PitchView";
 import { BarList } from "@/components/charts/BarList";
 import { ChartLegend } from "@/components/charts/ChartLegend";
 import { ChartPanel } from "@/components/charts/ChartPanel";
 import { POSITION_COLORS, POSITION_ORDER } from "@/components/charts/theme";
+
+/** Kept, and read again from the Fantasy Premier League feed at most once a day. */
+export const dynamic = "force-static";
+export const revalidate = 86400;
 
 export const metadata = { title: "Team of the Week | Formbook" };
 

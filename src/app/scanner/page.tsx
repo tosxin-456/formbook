@@ -1,23 +1,23 @@
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { getReport, getUpcoming } from "@/lib/platform/queries";
-import { MatchFinder, type FinderStart } from "@/components/match/MatchFinder";
-import { SIGNALS } from "@/components/match/CouponRow";
+import { MatchFinder } from "@/components/match/MatchFinder";
 import { SetupNotice } from "@/components/match/SetupNotice";
 import { num, pct } from "@/lib/format";
 
 export const metadata = { title: "Match scanner | Formbook" };
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+/** Drops matches that have started. */
+export const revalidate = 86400;
 
 const CALL = { home: "Home win", away: "Away win", over: "Over 2.5 goals", under: "Under 2.5 goals", btts: "Both teams score" };
 
-export default async function ScannerPage({ searchParams }: { searchParams: Promise<FinderStart> }) {
-  const matches = getUpcoming(), report = getReport(), start = await searchParams;
-  const signal = start.signal && start.signal in SIGNALS ? start.signal : "home";
+export default function ScannerPage() {
+  const matches = getUpcoming(), report = getReport();
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <h1 className="font-display text-3xl font-bold">Match scanner</h1>
       <p className="mt-2 max-w-prose text-sm text-foreground-muted">Pick what you&apos;re looking for and see the matches that fit, strongest first. A match needs solid data behind it to be listed as strong, not just a big number.</p>
-      <div className="mt-6">{matches?.length ? <MatchFinder matches={matches} start={{ ...start, signal }} scanner /> : <SetupNotice />}</div>
+      <div className="mt-6">{matches?.length ? <MatchFinder matches={matches} scanner /> : <SetupNotice />}</div>
       {report && (
         <section className="mt-12">
           <h2 className="font-display text-xl font-bold">Did calls like these come in?</h2>

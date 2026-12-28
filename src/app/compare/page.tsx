@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { getCards, type MatchCard } from "@/lib/platform/queries";
 import { OutcomeCells, SIGNALS } from "@/components/match/CouponRow";
 import { Crest } from "@/components/layout/Crest";

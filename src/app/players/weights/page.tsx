@@ -1,13 +1,13 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { WeightsEditor } from "@/components/scoring/WeightsEditor";
 import { num, stamp } from "@/lib/format";
 import { getModel, getVersions } from "@/lib/platform/scoring/data";
 import { DEFAULT_WEIGHTS, MODELS, NOT_CALCULATED, REPEATS } from "@/lib/platform/scoring/metrics";
 
 export const metadata: Metadata = { title: "How scores are weighted | Formbook" };
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const STEPS = [
   ["Count", "Every action is turned into a rate for each 90 minutes, or a success rate. Defensive counts are scaled to an even share of the ball."],

@@ -3,6 +3,7 @@
 import { LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { rankHref } from "@/lib/paths";
 
 export interface FilterData {
   pools: { id: string; label: string; kind: string }[]; clubs: { id: number; name: string }[]; nations: string[]; dates: [string, string] | null; least: number; canDate: boolean;
@@ -13,11 +14,11 @@ const KINDS: Record<string, string> = { overall: "Overall", tournament: "Tournam
 export function Filters({ d }: { d: FilterData }) {
   const router = useRouter(), [busy, start] = useTransition(), extra = ["club", "nation", "minAge", "maxAge", "min", "from", "to", "second"], [open, setOpen] = useState(extra.some((k) => d.now[k]));
   const go = (change: Record<string, string>) => {
-    const q = new URLSearchParams();
+    const q: Record<string, string> = {};
     // A club or a date only makes sense inside one competition.
     const kept = change.in ? Object.fromEntries(Object.entries(d.now).filter(([k]) => !["club", "nation", "from", "to", "min", "by"].includes(k))) : d.now;
-    for (const [k, v] of Object.entries({ ...kept, ...change })) if (v) q.set(k, v);
-    start(() => router.push(`/players/rankings?${q}`, { scroll: false }));
+    for (const [k, v] of Object.entries({ ...kept, ...change })) if (v) q[k] = v;
+    start(() => router.push(rankHref(q), { scroll: false }));
   };
   const field = "field w-full text-base", label = "block text-sm font-semibold";
   return (

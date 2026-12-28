@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Link2, Plus, Trash2, TriangleAlert, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { useCallback, useEffect, useState } from "react";
 import type { PlayerFilter, PlayerList } from "@/lib/platform/players";
 import { METRICS, POSITION_NAMES, rate, type Compared, type MatchUp, type PlayerMap as MapData } from "@/lib/platform/playerMetrics";

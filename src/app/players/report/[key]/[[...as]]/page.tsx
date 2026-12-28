@@ -1,19 +1,23 @@
+import { rankHref, reportHref } from "@/lib/paths";
 import { ArrowLeft, ChartNoAxesColumn, ClipboardList, Database, History, ListChecks, Scale, TrendingUp } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { notFound } from "next/navigation";
 import { Crest, Flag } from "@/components/layout/Crest";
 import { Face, PctBar } from "@/components/scoring/Bits";
 import { day, fullDate, num } from "@/lib/format";
-import { getReportCard, type Slice } from "@/lib/platform/scoring/data";
+import { getReportCard, rank, type Slice } from "@/lib/platform/scoring/data";
 import { trustWord } from "@/lib/platform/scoring/engine";
 import { MODELS, PROFILE, show, STAT, type Family } from "@/lib/platform/scoring/metrics";
 import { ROLE_NAMES, type Role } from "@/lib/platform/squadRoles";
 
-export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ key: string }>; searchParams: Promise<{ as?: string }> };
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const r = getReportCard(decodeURIComponent((await params).key), (await searchParams).as);
+export const dynamic = "force-static";
+/** Everyone near the top of a list is ready-made. Other reports are kept once someone has opened them. */
+export const generateStaticParams = () => ["all", "fpl"].flatMap((pool) => MODELS.flatMap((m) => rank({ pool, model: m.id })?.rows ?? [])).map(({ e }) => ({ key: e.key, as: [e.model] }));
+type Props = { params: Promise<{ key: string; as?: string[] }> };
+const load = async (p: Props["params"]) => { const { key, as } = await p; return getReportCard(decodeURIComponent(key), as?.[0]); };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const r = await load(params);
   return { title: r ? `${r.e.name}: player report | Formbook` : "Player report | Formbook" };
 }
 const FAMILIES: Family[] = ["Goalkeeping", "Defending", "In the air", "Mistakes", "Moving the ball", "Keeping the ball", "Creating", "Scoring"];
@@ -29,13 +33,13 @@ function Slices({ rows, name }: { rows: Slice[]; name: (l: string) => string }) 
   );
 }
 
-export default async function ReportPage({ params, searchParams }: Props) {
-  const key = decodeURIComponent((await params).key), r = getReportCard(key, (await searchParams).as);
-  if (!r) notFound();
+export default async function ReportPage({ params }: Props) {
+  const r = await load(params), as = (await params).as;
+  if (!r || as?.[1] || (as?.[0] && as[0] !== r.e.model)) notFound();
   const { e } = r, s = e.scored, m = MODELS.find((x) => x.id === e.model)!, ids = PROFILE[e.model].filter((id) => s.marks[id]), head = STAT.get(r.headline)!, played = r.matches.filter((x) => x.value != null), top = Math.max(...played.map((x) => x.value!), r.typical ?? 0, 0.01);
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <Link href={`/players/rankings?in=${encodeURIComponent(r.pool.id)}&position=${e.model}`} className="link inline-flex min-h-11 items-center gap-2 text-sm"><ArrowLeft size={16} aria-hidden="true" />{m.plural}, {r.pool.label}</Link>
+      <Link href={rankHref({ in: r.pool.id, position: e.model })} className="link inline-flex min-h-11 items-center gap-2 text-sm"><ArrowLeft size={16} aria-hidden="true" />{m.plural}, {r.pool.label}</Link>
       <header className="mt-2 flex flex-wrap items-center gap-5 rounded-3xl border border-panel-border bg-gradient-to-br from-[#2a3190] to-panel p-5 sm:p-7">
         <Face e={e} size={104} />
         <div className="min-w-0 flex-1"><h1 className="break-words font-display text-3xl sm:text-5xl">{e.name}</h1>
@@ -44,7 +48,7 @@ export default async function ReportPage({ params, searchParams }: Props) {
         </div>
         <div className="text-center"><p className="font-display text-6xl">{s.score == null ? "None" : s.score.toFixed(0)}</p><p className="text-sm">{s.score == null ? "Not enough recorded to score" : <>out of 100<br />Number {s.rank} of {s.of}, better than {s.percentile}%</>}</p></div>
       </header>
-      {r.others.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">Also played as {r.others.map((o) => <Link key={o.model} className="btn" href={`/players/report/${encodeURIComponent(o.key)}?as=${o.model}`}>{MODELS.find((x) => x.id === o.model)!.name}, {num(Math.round(o.minutes))} minutes</Link>)}</p>}
+      {r.others.length > 0 && <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">Also played as {r.others.map((o) => <Link key={o.model} className="btn" href={reportHref(o.key, o.model)}>{MODELS.find((x) => x.id === o.model)!.name}, {num(Math.round(o.minutes))} minutes</Link>)}</p>}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <section className="panel p-5 sm:p-6"><Title icon={ClipboardList}>In words</Title><div className="mt-4 space-y-3">{r.text.map((t) => <p key={t}>{t}</p>)}</div>
@@ -74,9 +78,9 @@ export default async function ReportPage({ params, searchParams }: Props) {
         {r.byRole.length > 0 && <><h3 className="mt-5 font-semibold">In each position</h3><Slices rows={r.byRole} name={(l) => ROLE_NAMES[l as Role]} /></>}</section>}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        {r.near.length > 1 && <section className="panel p-5 sm:p-6"><Title icon={ListChecks}>Ranked around him</Title><ol className="mt-3">{r.near.map((x) => <li key={x.key} className={`flex items-center gap-3 border-t border-panel-border py-2.5 first:border-0 ${x === e ? "font-bold" : ""}`}><span className="w-7 text-foreground-muted">{x.scored.rank}</span><Face e={x} size={34} /><Link className="min-w-0 flex-1 hover:underline" href={`/players/report/${encodeURIComponent(x.key)}?as=${x.model}`}>{x.name}</Link>{x !== e && <Link className="link text-xs font-normal" href={`/players/compare?ids=${encodeURIComponent(`${e.key},${x.key}`)}`}>Compare</Link>}<span>{x.scored.score!.toFixed(0)}</span></li>)}</ol></section>}
+        {r.near.length > 1 && <section className="panel p-5 sm:p-6"><Title icon={ListChecks}>Ranked around him</Title><ol className="mt-3">{r.near.map((x) => <li key={x.key} className={`flex items-center gap-3 border-t border-panel-border py-2.5 first:border-0 ${x === e ? "font-bold" : ""}`}><span className="w-7 text-foreground-muted">{x.scored.rank}</span><Face e={x} size={34} /><Link className="min-w-0 flex-1 hover:underline" href={reportHref(x.key, x.model)}>{x.name}</Link>{x !== e && <Link className="link text-xs font-normal" href={`/players/compare?ids=${encodeURIComponent(`${e.key},${x.key}`)}`}>Compare</Link>}<span>{x.scored.score!.toFixed(0)}</span></li>)}</ol></section>}
         <section className="panel p-5 sm:p-6"><Title icon={History}>In other competitions</Title>
-          {r.history.length > 1 ? <><ul className="mt-3">{r.history.map((x) => <li key={`${x.key}${x.model}`} className={`flex items-center gap-3 border-t border-panel-border py-2.5 first:border-0 ${x === e ? "font-bold" : ""}`}><Link className="min-w-0 flex-1 hover:underline" href={`/players/report/${encodeURIComponent(x.key)}?as=${x.model}`}>{x.league} {x.season}<span className="block text-xs font-normal text-foreground-muted">{MODELS.find((k) => k.id === x.model)!.name}, {num(Math.round(x.minutes))} minutes</span></Link><span>{x.scored.score == null ? <span className="text-xs text-foreground-muted">No score</span> : x.scored.score.toFixed(0)}</span></li>)}</ul><p className="mt-3 text-xs text-foreground-muted">Each score compares him with that competition&apos;s players, so a rise can also mean weaker opposition. Seasons are never added together.</p></> : <p className="mt-3 text-sm text-foreground-muted">This is the only competition we hold for him.</p>}</section>
+          {r.history.length > 1 ? <><ul className="mt-3">{r.history.map((x) => <li key={`${x.key}${x.model}`} className={`flex items-center gap-3 border-t border-panel-border py-2.5 first:border-0 ${x === e ? "font-bold" : ""}`}><Link className="min-w-0 flex-1 hover:underline" href={reportHref(x.key, x.model)}>{x.league} {x.season}<span className="block text-xs font-normal text-foreground-muted">{MODELS.find((k) => k.id === x.model)!.name}, {num(Math.round(x.minutes))} minutes</span></Link><span>{x.scored.score == null ? <span className="text-xs text-foreground-muted">No score</span> : x.scored.score.toFixed(0)}</span></li>)}</ul><p className="mt-3 text-xs text-foreground-muted">Each score compares him with that competition&apos;s players, so a rise can also mean weaker opposition. Seasons are never added together.</p></> : <p className="mt-3 text-sm text-foreground-muted">This is the only competition we hold for him.</p>}</section>
       </div>
 
       <section className="panel mt-5 p-5 sm:p-6"><Title icon={Database}>What this rests on</Title>

@@ -131,3 +131,13 @@ Two records are joined only when the name agrees and so does something else: dat
 ## Look
 
 Colours and shared classes are in `src/app/globals.css`; pages use the names (`panel`, `flood`, `ink`), not hex values. Text on a bright fill uses `ink`. Headings use Protest Strike and everything else Parkinsans, both set in `layout.tsx`. Icons come from `lucide-react`.
+
+## Keeping the host's CPU use low
+
+- **Addresses:** a view with its own path can be made ahead of time; one behind a question mark can't. `src/lib/paths.ts` builds every such address. Don't write them by hand.
+- **Ready-made pages:** each page's `generateStaticParams` lists what the build makes. Pages use `force-static`, so anything not listed is saved after its first visit. Unknown addresses must call `notFound()`.
+- **Dates:** the home page, matches, scanner and fantasy pages are remade at most once a day.
+- **Filters:** match and result filters read the address in the browser, inside a `Suspense` boundary.
+- **Search:** `/api/players/names/[letters]` and `/api/teams` are files made by the build. `scoring/match.ts` and `teamMatch.ts` search them in the browser, so neither may import the database.
+- **What still needs a server:** `/players/rankings/custom`, both comparison pages and the results search. The host keeps each answer until the next deployment (`src/lib/api.ts` and `next.config.ts`).
+- **Links:** use `@/components/layout/Link`, not `next/link`. It doesn't load pages in advance.

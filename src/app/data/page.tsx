@@ -1,14 +1,14 @@
 import { Globe, ScrollText, ShieldCheck, Trophy } from "lucide-react";
 import { getConflicts, getCoverage, getInventory, getRuns, getSources, type SourceStatus } from "@/lib/platform/queries";
 import { getDb } from "@/lib/platform/db";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { SyncButton, SyncStatus } from "@/components/data/SyncPanel";
 import { SetupNotice } from "@/components/match/SetupNotice";
 import { Flag } from "@/components/layout/Crest";
 import { fullDate, num, pct, stamp } from "@/lib/format";
 
 export const metadata = { title: "Data centre | Formbook" };
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const STATE: Record<SourceStatus["state"], [string, string]> = {
   connected: ["Connected", "bg-accent text-ink"], partial: ["Partly synced", "bg-warning/15 text-warning"], failed: ["Failing", "bg-danger text-ink"], running: ["Syncing now", "bg-secondary text-ink"],
@@ -58,7 +58,7 @@ export default async function DataPage() {
       <h1 className="font-display text-3xl font-bold">Data centre</h1>
       <p className="mt-2 max-w-prose text-sm text-foreground-muted">Where every number comes from, how fresh it is, and what couldn&apos;t be collected. <Link href="/data/players" className="link">See what we hold on players</Link>.</p>
       <div className="panel mt-6 flex flex-wrap items-start justify-between gap-4 p-5">
-        <div className="min-w-0 flex-1"><p className="font-semibold">Refresh everything</p><p className="mb-3 text-sm text-foreground-muted">Fetches new results, fixtures, odds and injuries, then predicts again.</p><SyncStatus needsToken={!!process.env.ADMIN_TOKEN} /></div>
+        <div className="min-w-0 flex-1"><p className="font-semibold">Refresh everything</p><p className="mb-3 text-sm text-foreground-muted">Fetches new results, fixtures, odds and injuries, then predicts again.</p><SyncStatus needsToken={!!process.env.ADMIN_TOKEN} hosted={!!process.env.VERCEL} /></div>
         <div className="flex gap-2"><SyncButton command="refresh" label="Refresh now" solid /><SyncButton command="predict" label="Predict only" help="Recalculate from the data already stored" /></div>
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-panel-border bg-panel-border text-sm sm:grid-cols-4">

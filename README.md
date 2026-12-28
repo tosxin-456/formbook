@@ -50,7 +50,7 @@ None are required. Copy `.env.example` to `.env.local` to add any. StatsBomb's o
 
 ## Hosting
 
-`npm run deploy` packs the database (about 290 MB down to 41 MB) and publishes the app with it to Vercel. Each new server unpacks its own copy, so the first page after a quiet spell is slow. The live site is a snapshot: run `npm run data:refresh`, then deploy again, to update it.
+`npm run deploy` packs the database (about 290 MB down to 41 MB) and publishes the app with it to Vercel. Most pages are made during that build and then cost the host nothing: upcoming matches and their head to heads, every "Top by position" list, the main rankings and the leading players' reports. Player and club searches run in the visitor's browser. Anything else, such as an old match or an unusual mix of filters, needs a server once and is then kept until the next deployment. `src/app/robots.ts` keeps crawlers off those pages, and links don't load in advance. The live site is a snapshot: run `npm run data:refresh`, then deploy again, to update it.
 
 The data is never committed, because its providers' terms don't allow it to be passed on. That is also why pushing to GitHub doesn't deploy (`vercel.json` turns it off): a build from the repository alone would have no data. Imports and weight changes only work where the real database lives.
 

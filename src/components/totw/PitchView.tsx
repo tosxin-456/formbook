@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { PlayerPhoto } from "@/components/layout/Crest";
 import type { TeamOfTheWeek, TotwPlayer } from "@/lib/prediction/totw";
 

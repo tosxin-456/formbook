@@ -196,6 +196,8 @@ const waiting = new Map<number, Promise<void>>();
 /** Makes sure a club's squad is stored and less than a week old. Two visitors at once share one request. */
 export function ensureSquad(db: Db, teamId: number): Promise<void> {
   const have = db.prepare("SELECT fetched_at, status, season, europe FROM squads WHERE team_id = ?").get(teamId) as { fetched_at: string; status: string; season: string | null; europe: string | null } | undefined;
+  // A build or the public copy shows the squads it was given. Only the computer holding the original keeps them fresh.
+  if (have && (process.env.VERCEL || process.env.NEXT_PHASE === "phase-production-build")) return Promise.resolve();
   if (have?.season != null && have.europe != null && Date.now() - Date.parse(have.fetched_at) < (have.status === "ok" ? KEEP_DAYS : 1) * 86_400_000) return Promise.resolve();
   const running = waiting.get(teamId);
   if (running) return running;

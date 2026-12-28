@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays, ChartLine, Crosshair, Medal, Database, Ellipsis, Radar, Shield, Shirt, Swords, Trophy, UserSearch, X, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/Link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GitHubStarLink } from "./GitHubStarLink";
