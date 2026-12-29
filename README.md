@@ -55,3 +55,7 @@ None are required. Copy `.env.example` to `.env.local` to add any. StatsBomb's o
 The data is never committed, because its providers' terms don't allow it to be passed on. That is also why pushing to GitHub doesn't deploy (`vercel.json` turns it off): a build from the repository alone would have no data. Imports and weight changes only work where the real database lives.
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## License
+
+The code is under the [MIT License](LICENSE). The licence does not cover match and player data, which stays under each provider's own terms (StatsBomb's open data is for non-commercial use only), or the flags and photos in `public/`.

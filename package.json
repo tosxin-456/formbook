@@ -1,6 +1,7 @@
 {
   "name": "formbook",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Football match predictions across 38 leagues, with the evidence and the track record shown.",
   "scripts": {
